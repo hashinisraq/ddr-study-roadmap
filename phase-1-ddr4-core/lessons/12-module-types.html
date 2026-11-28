@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 1.12 - Module Types (UDIMM / RDIMM / LRDIMM)</title>
+<title>Lesson 1.12 - Module Types (UDIMM / RDIMM / LRDIMM / MRDIMM / CSODIMM)</title>
 <link rel="stylesheet" href="../../assets/lesson.css">
 </head>
 <body>
@@ -22,13 +22,13 @@
 
 
 <p class="kicker">Phase 1 · Lesson 12</p>
-<h1>Module Types: UDIMM, RDIMM, LRDIMM</h1>
+<h1>Module Types: UDIMM, RDIMM, LRDIMM, MRDIMM, CSODIMM</h1>
 <p class="lead">Same DRAM chips, different module designs - the difference is how much
 <em>buffering</em> sits between the controller and the chips.</p>
 
 <figure>
-<svg viewBox="0 0 560 210" xmlns="http://www.w3.org/2000/svg" role="img"
-     aria-label="UDIMM direct, RDIMM buffers command/address, LRDIMM buffers everything">
+<svg viewBox="0 0 600 410" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="UDIMM direct, RDIMM buffers command/address, LRDIMM buffers command/address and data, DDR5 MRDIMM multiplexes two ranks onto a link running at twice the speed, DDR5 CSODIMM re-drives only the clock">
   <style>
     .ctrl{fill:#eef1f6;stroke:#9aa4b2;stroke-width:1.4}
     .chip{fill:#eaf0fb;stroke:#2d5bd0;stroke-width:1.3}
@@ -36,6 +36,7 @@
     .k{font:11.5px 'Segoe UI',sans-serif;fill:#1a1f2b;font-weight:600}
     .t{font:10px 'Segoe UI',sans-serif;fill:#5b6472;text-anchor:middle}
     .w{stroke:#9aa4b2;stroke-width:1.4}
+    .d{font:10px 'Segoe UI',sans-serif;fill:#5b6472}
   </style>
   <!-- UDIMM -->
   <text class="k" x="10" y="25">UDIMM - direct</text>
@@ -43,7 +44,7 @@
   <line class="w" x1="72" y1="47" x2="110" y2="47"/>
   <rect class="chip" x="110" y="35" width="26" height="24"/><rect class="chip" x="140" y="35" width="26" height="24"/>
   <rect class="chip" x="170" y="35" width="26" height="24"/><rect class="chip" x="200" y="35" width="26" height="24"/>
-  <text class="t" x="300" y="51">controller drives every chip directly</text>
+  <text class="d" x="325" y="51">controller drives every chip directly</text>
 
   <!-- RDIMM -->
   <text class="k" x="10" y="100">RDIMM - registered (buffers CA)</text>
@@ -53,7 +54,7 @@
   <line class="w" x1="138" y1="122" x2="160" y2="122"/>
   <rect class="chip" x="160" y="110" width="26" height="24"/><rect class="chip" x="190" y="110" width="26" height="24"/>
   <rect class="chip" x="220" y="110" width="26" height="24"/><rect class="chip" x="250" y="110" width="26" height="24"/>
-  <text class="t" x="360" y="126">register buffers command/address → lighter load</text>
+  <text class="d" x="325" y="126">register buffers command/address → lighter load</text>
 
   <!-- LRDIMM -->
   <text class="k" x="10" y="175">LRDIMM - load-reduced (buffers CA + data)</text>
@@ -63,25 +64,91 @@
   <line class="w" x1="138" y1="196" x2="160" y2="196"/>
   <rect class="chip" x="160" y="185" width="26" height="22"/><rect class="chip" x="190" y="185" width="26" height="22"/>
   <rect class="chip" x="220" y="185" width="26" height="22"/><rect class="chip" x="250" y="185" width="26" height="22"/>
-  <text class="t" x="365" y="199">buffers data too → biggest, highest-capacity modules</text>
+  <text class="d" x="325" y="199">buffers data too → biggest, highest-capacity modules</text>
+
+  <!-- MRDIMM -->
+  <text class="k" x="10" y="237">MRDIMM - multiplexed ranks (DDR5 only)</text>
+  <rect class="ctrl" x="20" y="265" width="52" height="24" rx="4"/><text class="t" x="46" y="281">ctrl</text>
+  <line class="w" x1="72" y1="277" x2="104" y2="277" style="stroke:#9a5b00;stroke-width:4"/>
+  <text class="t" x="88" y="270">2×</text>
+  <rect class="buf" x="104" y="253" width="34" height="48" rx="4"/><text class="t" x="121" y="281">mux</text>
+  <line class="w" x1="138" y1="262" x2="160" y2="262"/><line class="w" x1="138" y1="292" x2="160" y2="292"/>
+  <rect class="chip" x="160" y="252" width="26" height="20"/><rect class="chip" x="190" y="252" width="26" height="20"/>
+  <rect class="chip" x="220" y="252" width="26" height="20"/><rect class="chip" x="250" y="252" width="26" height="20"/>
+  <rect class="chip" x="160" y="282" width="26" height="20"/><rect class="chip" x="190" y="282" width="26" height="20"/>
+  <rect class="chip" x="220" y="282" width="26" height="20"/><rect class="chip" x="250" y="282" width="26" height="20"/>
+  <text class="t" x="297" y="266">rank 0</text><text class="t" x="297" y="296">rank 1</text>
+  <text class="d" x="325" y="281">link runs at 2× the DRAM data rate</text>
+
+  <!-- CSODIMM -->
+  <text class="k" x="10" y="335">CSODIMM - clocked SO-DIMM (DDR5 only)</text>
+  <rect class="ctrl" x="20" y="347" width="52" height="54" rx="4"/><text class="t" x="46" y="378">ctrl</text>
+  <line class="w" x1="72" y1="360" x2="160" y2="360"/>
+  <text class="t" x="116" y="355">CA + data</text>
+  <line class="w" x1="72" y1="388" x2="104" y2="388" style="stroke:#9a5b00"/>
+  <text class="t" x="88" y="383">CK</text>
+  <rect class="buf" x="104" y="376" width="34" height="24" rx="4"/><text class="t" x="121" y="392">CKD</text>
+  <line class="w" x1="138" y1="388" x2="160" y2="388" style="stroke:#9a5b00"/>
+  <rect class="chip" x="160" y="347" width="26" height="54"/><rect class="chip" x="190" y="347" width="26" height="54"/>
+  <rect class="chip" x="220" y="347" width="26" height="54"/><rect class="chip" x="250" y="347" width="26" height="54"/>
+  <text class="d" x="325" y="378">re-drives only the clock → steadier at high speed</text>
 </svg>
 <figcaption>More buffering = less electrical load on the controller = more chips/capacity, at
-some added latency and cost.</figcaption>
+some added cost, and usually some latency and power. MRDIMM also uses its buffers to combine
+two ranks for more bandwidth. A CSODIMM buffers only the clock.</figcaption>
 </figure>
 
 <table>
   <tr><th>Type</th><th>Buffers</th><th>Typical use</th></tr>
   <tr><td><strong>UDIMM</strong></td><td>Nothing - direct</td><td>Desktops</td></tr>
   <tr><td><strong>SO-DIMM</strong></td><td>Nothing (small form factor)</td><td>Laptops, mini-PCs</td></tr>
+  <tr><td><strong>CUDIMM</strong> (DDR5 only)</td><td>Clock only (clock driver)</td><td>High-speed desktops</td></tr>
+  <tr><td><strong>CSODIMM</strong> (DDR5 only)</td><td>Clock only (clock driver), small form factor</td><td>High-speed laptops, mini-PCs</td></tr>
   <tr><td><strong>RDIMM</strong></td><td>Command/address (register)</td><td>Servers</td></tr>
   <tr><td><strong>LRDIMM</strong></td><td>Command/address <em>and</em> data</td><td>High-capacity servers</td></tr>
+  <tr><td><strong>MRDIMM</strong> (DDR5 only)</td><td>Command/address <em>and</em> data, multiplexing two ranks</td><td>High-bandwidth servers (AI, HPC)</td></tr>
 </table>
+
+<h2>MRDIMM: buffering for bandwidth</h2>
+<p><strong>MRDIMM</strong> (Multiplexed Rank DIMM) belongs to the <strong>DDR5</strong>
+generation - there is no DDR4 version. It is listed here so you can compare the whole module
+family in one place.</p>
+<p>On an RDIMM or LRDIMM, the controller talks to one rank at a time, and the link to the
+controller runs at the same data rate as the DRAM chips. An MRDIMM lets two ranks work in
+parallel and interleaves their data onto a link that runs <strong>twice as fast</strong>:</p>
+<ul>
+  <li><strong>MRCD</strong> (multiplexing registering clock driver) takes the fast
+  command/address stream from the controller and splits it into two independent streams.</li>
+  <li><strong>MDBs</strong> (multiplexed data buffers) merge the data from the two sides on
+  reads, and separate it again on writes.</li>
+  <li>Each DDR5 sub-channel is divided into two <strong>pseudo-channels</strong>, each with its
+  own commands and data path.</li>
+</ul>
+<p>Example: an <strong>MRDIMM-8800</strong> sends 8800 MT/s to the controller while its DRAM
+chips run at only 4400 MT/s. The second generation targets 12,800 MT/s on the controller side.
+The cost is more complex buffers, extra module power, and the need for a CPU that supports
+MRDIMM.</p>
+
+<h2>CSODIMM: a clocked SO-DIMM</h2>
+<p><strong>CSODIMM</strong> (Clocked Small Outline DIMM) is a <strong>DDR5</strong> laptop-size
+module with one extra chip: a <strong>CKD</strong> (client clock driver). Its desktop-size
+sibling is the <strong>CUDIMM</strong> (Clocked Unbuffered DIMM).</p>
+<ul>
+  <li><strong>What it buffers:</strong> only the clock. The CKD regenerates a clean clock for
+  the DRAM chips, while command/address and data still travel directly, as on an ordinary
+  SO-DIMM.</li>
+  <li><strong>Why:</strong> the faster the clock, the harder it is to deliver it cleanly.
+  JEDEC requires a clock driver for these client modules at <strong>6400 MT/s</strong> and
+  above.</li>
+  <li><strong>Compatibility:</strong> it fits the DDR5 SO-DIMM socket, but the CPU and platform
+  must support it to reach the rated speed. Older systems may run it slower or not at all.</li>
+</ul>
 
 <div class="box why">
   <span class="label">ECC, separately</span>
   <strong>ECC</strong> (error-correcting) modules add a 9th chip - 72 bits instead of 64 - to
-  detect and correct errors. ECC is about reliability and is independent of the UDIMM/RDIMM/
-  LRDIMM buffering choice (though servers usually combine ECC + RDIMM/LRDIMM).
+  detect and correct errors. ECC is about reliability and is independent of the module's
+  buffering choice (though servers usually combine ECC with a buffered module).
 </div>
 
 <div class="box check">
@@ -89,6 +156,8 @@ some added latency and cost.</figcaption>
   <ol style="margin:4px 0 0">
     <li>What does an RDIMM buffer that a UDIMM doesn't?</li>
     <li>What extra does an LRDIMM buffer beyond an RDIMM, and what does that enable?</li>
+    <li>How does an MRDIMM raise bandwidth without running its DRAM chips at the full link speed?</li>
+    <li>What does a CSODIMM add to an ordinary SO-DIMM, and which signal does it affect?</li>
     <li>Is ECC the same thing as registering? Explain.</li>
   </ol>
 </div>

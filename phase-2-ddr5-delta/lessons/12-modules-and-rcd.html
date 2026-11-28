@@ -31,10 +31,25 @@ that buffers each sub-channel.</p>
 12). It buffers the <strong>command/address and clock</strong> for the chips, reducing the load
 the controller must drive. Because DDR5 has two sub-channels, the RCD buffers them accordingly.</p>
 
+<h2>MRDIMM: the multiplexed module</h2>
+<p>DDR5 also adds the <strong>MRDIMM</strong> (Multiplexed Rank DIMM). It replaces the RCD with
+an <strong>MRCD</strong> and adds <strong>MDBs</strong> (multiplexed data buffers), so two
+ranks work in parallel and the link to the controller runs at twice the DRAM data rate. See
+<a href="../../phase-1-ddr4-core/lessons/12-module-types.html">Phase 1, Lesson 12</a> for the
+comparison with the other module types.</p>
+
+<h2>CUDIMM and CSODIMM: clocked client modules</h2>
+<p>Desktop and laptop modules can carry a <strong>CKD</strong> (client clock driver) that
+regenerates the clock on the module. These are the <strong>CUDIMM</strong> and
+<strong>CSODIMM</strong>. Only the clock is buffered; command/address and data still go
+directly to the chips.</p>
+
 <h2>The DDR5 module, assembled</h2>
 <table>
   <tr><th>Component</th><th>Role</th><th>Introduced / changed</th></tr>
   <tr><td><strong>RCD</strong></td><td>Buffers CA + clock (per sub-channel) on registered modules</td><td>Evolves DDR4's register</td></tr>
+  <tr><td><strong>MRCD + MDB</strong></td><td>Multiplex two ranks onto a double-speed link (MRDIMM only)</td><td>New in the DDR5 generation</td></tr>
+  <tr><td><strong>CKD</strong></td><td>Regenerates the clock (CUDIMM and CSODIMM)</td><td>New in the DDR5 generation</td></tr>
   <tr><td><strong>PMIC</strong></td><td>On-module voltage regulation (Lesson 9)</td><td>New in DDR5</td></tr>
   <tr><td><strong>SPD hub</strong></td><td>Holds module identity/timing config</td><td>Updated for DDR5</td></tr>
   <tr><td><strong>Temp sensors</strong></td><td>Report module temperature</td><td>On-module in DDR5</td></tr>
@@ -42,9 +57,10 @@ the controller must drive. Because DDR5 has two sub-channels, the RCD buffers th
 
 <div class="box why">
   <span class="label">Spec note</span>
-  These module-level parts (RCD, PMIC, SPD hub) are defined in the JEDEC <strong>module</strong>
-  standards, not the DDR5 <em>device</em> spec. When you reach Phase 3, look to the module specs
-  (UDIMM/RDIMM/LRDIMM) for these - the device spec covers the chip itself.
+  These module-level parts (RCD, MRCD, MDB, CKD, PMIC, SPD hub) are defined in JEDEC
+  <strong>module</strong> and module-component standards, not the DDR5 <em>device</em> spec.
+  When you reach Phase 3, look to those standards (for UDIMM, CUDIMM, CSODIMM, RDIMM, LRDIMM
+  and MRDIMM) for these - the device spec covers the chip itself.
 </div>
 
 <div class="box check">
