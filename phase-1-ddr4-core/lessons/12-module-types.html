@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 1.12 - Module Types (UDIMM / RDIMM / LRDIMM / MRDIMM / CSODIMM)</title>
+<title>Lesson 1.12 - Module Types (UDIMM / RDIMM / LRDIMM / MRDIMM / CSODIMM / CAMM2 / LPCAMM2)</title>
 <link rel="stylesheet" href="../../assets/lesson.css">
 </head>
 <body>
@@ -22,9 +22,9 @@
 
 
 <p class="kicker">Phase 1 · Lesson 12</p>
-<h1>Module Types: UDIMM, RDIMM, LRDIMM, MRDIMM, CSODIMM</h1>
-<p class="lead">Same DRAM chips, different module designs - the difference is how much
-<em>buffering</em> sits between the controller and the chips.</p>
+<h1>Module Types: UDIMM, RDIMM, LRDIMM, MRDIMM, CSODIMM, CAMM2, LPCAMM2</h1>
+<p class="lead">Different module designs for different machines. They differ mainly in how much
+<em>buffering</em> sits between the controller and the chips, and in physical shape.</p>
 
 <figure>
 <svg viewBox="0 0 600 410" xmlns="http://www.w3.org/2000/svg" role="img"
@@ -107,6 +107,8 @@ two ranks for more bandwidth. A CSODIMM buffers only the clock.</figcaption>
   <tr><td><strong>RDIMM</strong></td><td>Command/address (register)</td><td>Servers</td></tr>
   <tr><td><strong>LRDIMM</strong></td><td>Command/address <em>and</em> data</td><td>High-capacity servers</td></tr>
   <tr><td><strong>MRDIMM</strong> (DDR5 only)</td><td>Command/address <em>and</em> data, multiplexing two ranks</td><td>High-bandwidth servers (AI, HPC)</td></tr>
+  <tr><td><strong>CAMM2</strong> (DDR5)</td><td>No command/address or data buffer; flat form factor</td><td>Performance laptops, desktops</td></tr>
+  <tr><td><strong>LPCAMM2</strong> (LPDDR5/5X)</td><td>No command/address or data buffer; flat form factor</td><td>Thin laptops, some servers</td></tr>
 </table>
 
 <h2>MRDIMM: buffering for bandwidth</h2>
@@ -144,6 +146,58 @@ sibling is the <strong>CUDIMM</strong> (Clocked Unbuffered DIMM).</p>
   must support it to reach the rated speed. Older systems may run it slower or not at all.</li>
 </ul>
 
+<h2>CAMM2 and LPCAMM2: flat modules</h2>
+<p><strong>CAMM2</strong> (Compression Attached Memory Module) changes the <em>shape</em> of the
+module. Instead of plugging an edge into a slot, it lies flat against the motherboard and
+screws press it onto a compression connector. JEDEC published the standard (JESD318) in late
+2023.</p>
+
+<figure>
+<svg viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Side view: two stacked SO-DIMMs held in an edge-connector socket, compared with one flat CAMM2 module screwed down onto a compression connector">
+  <style>
+    .camm-board{fill:#d9dee7;stroke:#9aa4b2;stroke-width:1.2}
+    .camm-pcb{fill:#0f7b5a}
+    .camm-chip{fill:#eaf0fb;stroke:#2d5bd0;stroke-width:1.2}
+    .camm-conn{fill:#fdf2e0;stroke:#9a5b00;stroke-width:1.5}
+    .camm-screw{stroke:#1a1f2b;stroke-width:3}
+    .camm-k{font:600 12px 'Segoe UI',sans-serif;fill:#1a1f2b;text-anchor:middle}
+    .camm-t{font:10.5px 'Segoe UI',sans-serif;fill:#5b6472;text-anchor:middle}
+  </style>
+  <!-- SO-DIMM side view -->
+  <text class="camm-k" x="145" y="20">SO-DIMM (side view)</text>
+  <rect class="camm-board" x="20" y="130" width="250" height="12"/>
+  <rect class="camm-conn" x="34" y="62" width="34" height="68" rx="3"/>
+  <rect class="camm-pcb" x="62" y="72" width="190" height="6"/>
+  <rect class="camm-chip" x="100" y="60" width="40" height="12"/><rect class="camm-chip" x="160" y="60" width="40" height="12"/>
+  <rect class="camm-pcb" x="62" y="108" width="190" height="6"/>
+  <rect class="camm-chip" x="100" y="96" width="40" height="12"/><rect class="camm-chip" x="160" y="96" width="40" height="12"/>
+  <text class="camm-t" x="145" y="164">edge slot · modules stacked · taller</text>
+
+  <!-- CAMM2 side view -->
+  <text class="camm-k" x="455" y="20">CAMM2 (side view)</text>
+  <rect class="camm-board" x="330" y="130" width="250" height="12"/>
+  <rect class="camm-conn" x="358" y="119" width="64" height="11"/>
+  <rect class="camm-pcb" x="345" y="113" width="220" height="6"/>
+  <rect class="camm-chip" x="440" y="101" width="40" height="12"/><rect class="camm-chip" x="500" y="101" width="40" height="12"/>
+  <line class="camm-screw" x1="352" y1="108" x2="352" y2="146"/><line class="camm-screw" x1="346" y1="108" x2="358" y2="108"/>
+  <line class="camm-screw" x1="428" y1="108" x2="428" y2="146"/><line class="camm-screw" x1="422" y1="108" x2="434" y2="108"/>
+  <text class="camm-t" x="455" y="164">screwed flat onto a compression connector · thinner</text>
+</svg>
+<figcaption>Simplified side view. CAMM2 trades the edge slot for a flat, screwed-down module,
+which saves height.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Channels and capacity:</strong> the standard allows dual-channel modules and
+  stackable single-channel ones, starting with capacities from 8 GB to 128 GB.</li>
+  <li><strong>CAMM2</strong> usually means the <strong>DDR5</strong> version.</li>
+  <li><strong>LPCAMM2</strong> is the <strong>LPDDR5/5X</strong> version. LPDDR is the low-power
+  DRAM family that is normally soldered down, so LPCAMM2 makes it replaceable.</li>
+  <li><strong>Not interchangeable:</strong> the two share a connector design, but their pinouts
+  and mounting differ, so one cannot be fitted in place of the other.</li>
+</ul>
+
 <div class="box why">
   <span class="label">ECC, separately</span>
   <strong>ECC</strong> (error-correcting) modules add a 9th chip - 72 bits instead of 64 - to
@@ -158,6 +212,7 @@ sibling is the <strong>CUDIMM</strong> (Clocked Unbuffered DIMM).</p>
     <li>What extra does an LRDIMM buffer beyond an RDIMM, and what does that enable?</li>
     <li>How does an MRDIMM raise bandwidth without running its DRAM chips at the full link speed?</li>
     <li>What does a CSODIMM add to an ordinary SO-DIMM, and which signal does it affect?</li>
+    <li>How does a CAMM2 module attach to the motherboard, and how does LPCAMM2 differ from it?</li>
     <li>Is ECC the same thing as registering? Explain.</li>
   </ol>
 </div>

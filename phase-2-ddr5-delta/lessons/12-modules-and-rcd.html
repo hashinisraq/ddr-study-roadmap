@@ -44,6 +44,13 @@ regenerates the clock on the module. These are the <strong>CUDIMM</strong> and
 <strong>CSODIMM</strong>. Only the clock is buffered; command/address and data still go
 directly to the chips.</p>
 
+<h2>CAMM2 and LPCAMM2: flat modules</h2>
+<p><strong>CAMM2</strong> is a flat module screwed onto a compression connector instead of
+plugged into a slot. The DDR5 version is usually just called CAMM2;
+<strong>LPCAMM2</strong> carries LPDDR5/5X chips. See
+<a href="../../phase-1-ddr4-core/lessons/12-module-types.html">Phase 1, Lesson 12</a> for a
+side-view comparison with SO-DIMM.</p>
+
 <h2>The DDR5 module, assembled</h2>
 <table>
   <tr><th>Component</th><th>Role</th><th>Introduced / changed</th></tr>
@@ -59,8 +66,8 @@ directly to the chips.</p>
   <span class="label">Spec note</span>
   These module-level parts (RCD, MRCD, MDB, CKD, PMIC, SPD hub) are defined in JEDEC
   <strong>module</strong> and module-component standards, not the DDR5 <em>device</em> spec.
-  When you reach Phase 3, look to those standards (for UDIMM, CUDIMM, CSODIMM, RDIMM, LRDIMM
-  and MRDIMM) for these - the device spec covers the chip itself.
+  When you reach Phase 3, look to those standards (for UDIMM, CUDIMM, CSODIMM, RDIMM, LRDIMM,
+  MRDIMM and CAMM2) for these - the device spec covers the chip itself.
 </div>
 
 <div class="box check">
