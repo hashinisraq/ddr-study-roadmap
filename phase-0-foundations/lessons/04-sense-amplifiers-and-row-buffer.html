@@ -32,7 +32,7 @@ holds its own charge. The result is a <strong>minuscule voltage nudge</strong>: 
 pushes the bit line up a hair, a 0 pulls it down a hair. Far too weak to use directly.</p>
 <p>At the end of every bit line sits a <strong>sense amplifier</strong> - a circuit that
 detects that tiny nudge and <strong>slams it to a full, clean 0 or 1</strong>. In doing so
-it also writes the value back into the cell (the restore step from Lesson 2).</p>
+it also writes the value back into the cell (the restore step from Lesson 3).</p>
 
 <h2>All the sense amps together = the row buffer</h2>
 <p>There is one sense amplifier per bit line, so when you activate a row, <strong>the entire
@@ -40,56 +40,76 @@ row</strong> is sensed and latched at once. That latched row is the <strong>row 
 (also called the "open row" or "open page").</p>
 
 <figure>
-<svg viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg" role="img"
-     aria-label="A row of cells sensed into sense amplifiers forming the row buffer">
+<svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="A grid of transistor-and-capacitor cells; the top word line is active and each of its cells is sensed over its bit line into a sense amplifier, together forming the row buffer">
   <style>
-    .bl{stroke:#9aa4b2;stroke-width:1.6}
-    .wl{stroke:#c0392b;stroke-width:2.4}
-    .cell{fill:#2d5bd0}
-    .sa{fill:#eaf0fb;stroke:#2d5bd0;stroke-width:1.6}
-    .t{font:11.5px 'Segoe UI',sans-serif;fill:#5b6472}
-    .k{font:12px 'Segoe UI',sans-serif;fill:#1a1f2b;font-weight:600}
+    .sa4-wire{fill:none;stroke:#0f1b2d;stroke-width:1.7}
+    .sa4-plate{stroke:#0f1b2d;stroke-width:2.4}
+    .sa4-wl{stroke:#1f9aa6;stroke-width:3.6}
+    .sa4-wloff{stroke:#9aa4b2;stroke-width:1.8}
+    .sa4-bl{stroke:#f2a100;stroke-width:2.6}
+    .sa4-amp{fill:#eaf0fb;stroke:#2d5bd0;stroke-width:1.6}
+    .sa4-t{font:11.5px 'Segoe UI',sans-serif;fill:#5b6472;text-anchor:middle}
+    .sa4-on{font:700 12.5px 'Segoe UI',sans-serif;fill:#14737c;text-anchor:end}
+    .sa4-off{font:12px 'Segoe UI',sans-serif;fill:#5b6472;text-anchor:end}
+    .sa4-k{font:600 13px 'Segoe UI',sans-serif;fill:#1a1f2b;text-anchor:middle}
   </style>
-  <!-- bit lines -->
-  <g>
-    <line class="bl" x1="100" y1="40" x2="100" y2="170"/>
-    <line class="bl" x1="180" y1="40" x2="180" y2="170"/>
-    <line class="bl" x1="260" y1="40" x2="260" y2="170"/>
-    <line class="bl" x1="340" y1="40" x2="340" y2="170"/>
-    <line class="bl" x1="420" y1="40" x2="420" y2="170"/>
-  </g>
+  <defs>
+    <!-- one 1T1C cell; origin = the word-line / bit-line crossing -->
+    <g id="sa4-cell">
+      <line class="sa4-wire" x1="44" y1="0" x2="44" y2="14"/>
+      <line class="sa4-plate" x1="29" y1="14" x2="59" y2="14"/>
+      <path class="sa4-wire" d="M0,30 H30 V21 H58 V30 H86 V46"/>
+      <line class="sa4-plate" x1="71" y1="46" x2="101" y2="46"/>
+      <line class="sa4-plate" x1="71" y1="54" x2="101" y2="54"/>
+      <line class="sa4-wire" x1="86" y1="54" x2="86" y2="65"/>
+      <line class="sa4-plate" x1="76" y1="65" x2="96" y2="65"/>
+      <line class="sa4-plate" x1="80" y1="70" x2="92" y2="70"/>
+      <line class="sa4-plate" x1="84" y1="75" x2="88" y2="75"/>
+    </g>
+  </defs>
+  <!-- highlight behind the active row -->
+  <rect x="122" y="33" width="626" height="94" rx="8" fill="#e3f5f6"/>
+  <!-- bit lines (vertical), running down into the sense amps -->
+  <line class="sa4-bl" x1="150" y1="20" x2="150" y2="338"/>
+  <line class="sa4-bl" x1="270" y1="20" x2="270" y2="338"/>
+  <line class="sa4-bl" x1="390" y1="20" x2="390" y2="338"/>
+  <line class="sa4-bl" x1="510" y1="20" x2="510" y2="338"/>
+  <line class="sa4-bl" x1="630" y1="20" x2="630" y2="338"/>
   <!-- active word line -->
-  <line class="wl" x1="70" y1="80" x2="450" y2="80"/>
-  <text class="k" x="458" y="84" fill="#c0392b">active row (WL high)</text>
-  <!-- other (inactive) word lines -->
-  <line class="bl" x1="70" y1="120" x2="450" y2="120"/>
-  <line class="bl" x1="70" y1="155" x2="450" y2="155"/>
+  <line class="sa4-wl" x1="122" y1="45" x2="748" y2="45"/>
+  <text class="sa4-on" x="112" y="49">active row</text>
+  <text class="sa4-on" x="112" y="65">(WL high)</text>
   <!-- cells on active row -->
-  <circle class="cell" cx="100" cy="80" r="5"/><circle class="cell" cx="180" cy="80" r="5"/>
-  <circle class="cell" cx="260" cy="80" r="5"/><circle class="cell" cx="340" cy="80" r="5"/>
-  <circle class="cell" cx="420" cy="80" r="5"/>
+  <use href="#sa4-cell" x="150" y="45"/><use href="#sa4-cell" x="270" y="45"/>
+  <use href="#sa4-cell" x="390" y="45"/><use href="#sa4-cell" x="510" y="45"/>
+  <use href="#sa4-cell" x="630" y="45"/>
+  <!-- other (inactive) word lines -->
+  <line class="sa4-wloff" x1="122" y1="140" x2="748" y2="140"/>
+  <line class="sa4-wloff" x1="122" y1="235" x2="748" y2="235"/>
+  <text class="sa4-off" x="112" y="144">WL low</text>
+  <text class="sa4-off" x="112" y="239">WL low</text>
   <!-- cells elsewhere (faint) -->
-  <g fill="#c3cbd6">
-    <circle cx="100" cy="120" r="4"/><circle cx="180" cy="120" r="4"/><circle cx="260" cy="120" r="4"/>
-    <circle cx="340" cy="120" r="4"/><circle cx="420" cy="120" r="4"/>
-    <circle cx="100" cy="155" r="4"/><circle cx="180" cy="155" r="4"/><circle cx="260" cy="155" r="4"/>
-    <circle cx="340" cy="155" r="4"/><circle cx="420" cy="155" r="4"/>
+  <g opacity="0.3">
+    <use href="#sa4-cell" x="150" y="140"/><use href="#sa4-cell" x="270" y="140"/>
+    <use href="#sa4-cell" x="390" y="140"/><use href="#sa4-cell" x="510" y="140"/>
+    <use href="#sa4-cell" x="630" y="140"/>
+    <use href="#sa4-cell" x="150" y="235"/><use href="#sa4-cell" x="270" y="235"/>
+    <use href="#sa4-cell" x="390" y="235"/><use href="#sa4-cell" x="510" y="235"/>
+    <use href="#sa4-cell" x="630" y="235"/>
   </g>
   <!-- sense amps -->
   <g>
-    <rect class="sa" x="85" y="190" width="30" height="34" rx="5"/>
-    <rect class="sa" x="165" y="190" width="30" height="34" rx="5"/>
-    <rect class="sa" x="245" y="190" width="30" height="34" rx="5"/>
-    <rect class="sa" x="325" y="190" width="30" height="34" rx="5"/>
-    <rect class="sa" x="405" y="190" width="30" height="34" rx="5"/>
-    <text class="t" x="94" y="212">SA</text><text class="t" x="174" y="212">SA</text>
-    <text class="t" x="254" y="212">SA</text><text class="t" x="334" y="212">SA</text>
-    <text class="t" x="414" y="212">SA</text>
+    <rect class="sa4-amp" x="130" y="338" width="40" height="36" rx="5"/>
+    <rect class="sa4-amp" x="250" y="338" width="40" height="36" rx="5"/>
+    <rect class="sa4-amp" x="370" y="338" width="40" height="36" rx="5"/>
+    <rect class="sa4-amp" x="490" y="338" width="40" height="36" rx="5"/>
+    <rect class="sa4-amp" x="610" y="338" width="40" height="36" rx="5"/>
+    <text class="sa4-t" x="150" y="360">SA</text><text class="sa4-t" x="270" y="360">SA</text>
+    <text class="sa4-t" x="390" y="360">SA</text><text class="sa4-t" x="510" y="360">SA</text>
+    <text class="sa4-t" x="630" y="360">SA</text>
   </g>
-  <line class="bl" x1="100" y1="170" x2="100" y2="190"/><line class="bl" x1="180" y1="170" x2="180" y2="190"/>
-  <line class="bl" x1="260" y1="170" x2="260" y2="190"/><line class="bl" x1="340" y1="170" x2="340" y2="190"/>
-  <line class="bl" x1="420" y1="170" x2="420" y2="190"/>
-  <text class="k" x="150" y="245">sense amplifiers latch the whole row = the ROW BUFFER</text>
+  <text class="sa4-k" x="390" y="402">sense amplifiers latch the whole row = the ROW BUFFER</text>
 </svg>
 <figcaption>One ACTIVATE: the whole active row is sensed into the sense amplifiers. That
 latched row - the row buffer - now holds the data, ready for fast column access.</figcaption>
