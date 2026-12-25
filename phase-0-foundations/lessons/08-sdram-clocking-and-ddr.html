@@ -60,32 +60,49 @@ cycle, doubling data throughput without doubling the clock.</p>
     .ddr{fill:#e7f6ef;stroke:#0f7b5a;stroke-width:1.5}
     .t{font:12px 'Segoe UI',sans-serif;fill:#5b6472}
     .k{font:12.5px 'Segoe UI',sans-serif;fill:#1a1f2b;font-weight:600}
-    .d{font:11px 'Segoe UI',sans-serif;fill:#1a1f2b}
+    .d{font:11px 'Segoe UI',sans-serif;fill:#1a1f2b;text-anchor:middle}
+    .a{font:11px 'Segoe UI',sans-serif;fill:#5b6472;text-anchor:middle}
+    .fall{stroke:#c3cad4}
   </style>
   <!-- clock -->
   <text class="k" x="10" y="36">Clock</text>
   <path class="clk" d="M70,45 h30 v-25 h30 v25 h30 v-25 h30 v25 h30 v-25 h30 v25 h30 v-25 h30 v25 h30"/>
-  <!-- edge guides -->
+  <!-- edge guides: rising (dark) at 100,160,220,280; falling (light) at 130,190,250,310 -->
   <g>
     <line class="edge" x1="100" y1="20" x2="100" y2="200"/>
+    <line class="edge fall" x1="130" y1="20" x2="130" y2="200"/>
     <line class="edge" x1="160" y1="20" x2="160" y2="200"/>
+    <line class="edge fall" x1="190" y1="20" x2="190" y2="200"/>
     <line class="edge" x1="220" y1="20" x2="220" y2="200"/>
+    <line class="edge fall" x1="250" y1="20" x2="250" y2="200"/>
     <line class="edge" x1="280" y1="20" x2="280" y2="200"/>
-    <line class="edge" x1="340" y1="20" x2="340" y2="200"/>
+    <line class="edge fall" x1="310" y1="20" x2="310" y2="200"/>
+    <text class="a" x="100" y="13">&#8593;</text>
+    <text class="a" x="130" y="13">&#8595;</text>
+    <text class="a" x="160" y="13">&#8593;</text>
+    <text class="a" x="190" y="13">&#8595;</text>
+    <text class="a" x="220" y="13">&#8593;</text>
+    <text class="a" x="250" y="13">&#8595;</text>
+    <text class="a" x="280" y="13">&#8593;</text>
+    <text class="a" x="310" y="13">&#8595;</text>
   </g>
   <!-- SDR row: one transfer per cycle (rising edges only) -->
   <text class="k" x="10" y="95">SDR</text>
-  <rect class="sdr" x="88" y="80" width="56" height="26" rx="4"/><text class="d" x="110" y="98">D0</text>
-  <rect class="sdr" x="208" y="80" width="56" height="26" rx="4"/><text class="d" x="230" y="98">D1</text>
-  <rect class="sdr" x="328" y="80" width="56" height="26" rx="4"/><text class="d" x="350" y="98">D2</text>
+  <rect class="sdr" x="74" y="80" width="52" height="26" rx="4"/><text class="d" x="100" y="97">D0</text>
+  <rect class="sdr" x="134" y="80" width="52" height="26" rx="4"/><text class="d" x="160" y="97">D1</text>
+  <rect class="sdr" x="194" y="80" width="52" height="26" rx="4"/><text class="d" x="220" y="97">D2</text>
+  <rect class="sdr" x="254" y="80" width="52" height="26" rx="4"/><text class="d" x="280" y="97">D3</text>
   <text class="t" x="410" y="98">1 / cycle</text>
-  <!-- DDR row: two transfers per cycle (both edges) -->
+  <!-- DDR row: two transfers per cycle (rising and falling edges) -->
   <text class="k" x="10" y="160">DDR</text>
-  <rect class="ddr" x="88" y="145" width="26" height="26" rx="4"/><text class="d" x="94" y="163">D0</text>
-  <rect class="ddr" x="148" y="145" width="26" height="26" rx="4"/><text class="d" x="154" y="163">D1</text>
-  <rect class="ddr" x="208" y="145" width="26" height="26" rx="4"/><text class="d" x="214" y="163">D2</text>
-  <rect class="ddr" x="268" y="145" width="26" height="26" rx="4"/><text class="d" x="274" y="163">D3</text>
-  <rect class="ddr" x="328" y="145" width="26" height="26" rx="4"/><text class="d" x="334" y="163">D4</text>
+  <rect class="ddr" x="87" y="145" width="26" height="26" rx="4"/><text class="d" x="100" y="162">D0</text>
+  <rect class="ddr" x="117" y="145" width="26" height="26" rx="4"/><text class="d" x="130" y="162">D1</text>
+  <rect class="ddr" x="147" y="145" width="26" height="26" rx="4"/><text class="d" x="160" y="162">D2</text>
+  <rect class="ddr" x="177" y="145" width="26" height="26" rx="4"/><text class="d" x="190" y="162">D3</text>
+  <rect class="ddr" x="207" y="145" width="26" height="26" rx="4"/><text class="d" x="220" y="162">D4</text>
+  <rect class="ddr" x="237" y="145" width="26" height="26" rx="4"/><text class="d" x="250" y="162">D5</text>
+  <rect class="ddr" x="267" y="145" width="26" height="26" rx="4"/><text class="d" x="280" y="162">D6</text>
+  <rect class="ddr" x="297" y="145" width="26" height="26" rx="4"/><text class="d" x="310" y="162">D7</text>
   <text class="t" x="410" y="163">2 / cycle</text>
 </svg>
 <figcaption>Same clock, double the data: DDR sends a beat on both the rising and falling
