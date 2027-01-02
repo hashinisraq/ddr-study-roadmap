@@ -38,7 +38,28 @@
 <p class="lead">Don't memorize numbers; learn what each timing <em>protects</em>. Every one is
 a physical delay the bank needs between commands.</p>
 
-<h2>A read, drawn on a timeline</h2>
+<h2>The timings and what they protect</h2>
+<table>
+  <tr><th>Timing</th><th>Full form</th><th>Meaning</th><th>Physical reason</th></tr>
+  <tr><td><strong>tRCD</strong></td><td>RAS-to-CAS Delay (row-to-column delay)</td><td>ACT → RD/WR</td><td>Sense amps need time to latch the row into the row buffer.</td></tr>
+  <tr><td><strong>tRP</strong></td><td>Row Precharge time</td><td>PRE → next ACT</td><td>Bit lines must reset to the midpoint before a new row opens.</td></tr>
+  <tr><td><strong>tRAS</strong></td><td>Row Active time (Row Address Strobe)</td><td>ACT → PRE (min)</td><td>The destructive read must be fully restored before closing.</td></tr>
+  <tr><td><strong>tRC</strong></td><td>Row Cycle time</td><td>ACT → ACT same bank (= tRAS+tRP)</td><td>Full open-use-close-reopen cycle.</td></tr>
+  <tr><td><strong>CL</strong></td><td>CAS Latency (Column Address Strobe latency)</td><td>RD → first data</td><td>Fixed clocks to fetch and drive data out.</td></tr>
+  <tr><td><strong>tWR</strong></td><td>Write Recovery time</td><td>last write data → PRE</td><td>Written data must settle into cells before the row closes.</td></tr>
+  <tr><td><strong>tWTR</strong></td><td>Write-to-Read delay</td><td>write → read</td><td>Internal data path must turn around.</td></tr>
+  <tr><td><strong>tRFC</strong></td><td>Refresh Cycle time</td><td>length of a REFRESH</td><td>Refreshing rows takes real time; the chip is busy.</td></tr>
+  <tr><td><strong>tREFI</strong></td><td>Refresh Interval (average)</td><td>avg gap between REF (~7.8 µs)</td><td>Paces refresh so all cells are covered within 64 ms.</td></tr>
+  <tr><td><strong>tRRD</strong></td><td>Row-to-Row Delay</td><td>ACT → ACT different banks</td><td>Each activation draws a current surge; space them out.</td></tr>
+  <tr><td><strong>tFAW</strong></td><td>Four-Activate Window</td><td>window allowing only 4 ACTs</td><td>Four activations in quick succession is the power ceiling.</td></tr>
+  <tr><td><strong>tCCD_S / _L</strong></td><td>Column-to-Column Delay (CAS-to-CAS), Short / Long</td><td>col → col, short / long</td><td>Back-to-back reads are faster across bank groups than within one.</td></tr>
+</table>
+
+<h2>Every timing, drawn</h2>
+<p>These six examples cover every timing in the table. Boxes are centred on the clock where the command is
+issued, and each drawing is to scale for a typical DDR4-3200 (22-22-22) x8 chip.</p>
+
+<h3>Example 1: a read, drawn on a timeline (tRCD, CL, tRAS, tRP, tRC)</h3>
 <figure>
 <svg viewBox="0 0 640 202" xmlns="http://www.w3.org/2000/svg" role="img"
      aria-label="Read timeline: ACT, RD after tRCD, data after CL, PRE after tRAS, next ACT after tRP">
@@ -67,29 +88,7 @@ later; the row must stay open ≥ <code>tRAS</code>; after PRE, wait <code>tRP</
 next ACT. ACT to ACT in the same bank is therefore at least <code>tRC</code>.</figcaption>
 </figure>
 
-<h2>The timings and what they protect</h2>
-<table>
-  <tr><th>Timing</th><th>Full form</th><th>Meaning</th><th>Physical reason</th></tr>
-  <tr><td><strong>tRCD</strong></td><td>RAS-to-CAS Delay (row-to-column delay)</td><td>ACT → RD/WR</td><td>Sense amps need time to latch the row into the row buffer.</td></tr>
-  <tr><td><strong>tRP</strong></td><td>Row Precharge time</td><td>PRE → next ACT</td><td>Bit lines must reset to the midpoint before a new row opens.</td></tr>
-  <tr><td><strong>tRAS</strong></td><td>Row Active time (Row Address Strobe)</td><td>ACT → PRE (min)</td><td>The destructive read must be fully restored before closing.</td></tr>
-  <tr><td><strong>tRC</strong></td><td>Row Cycle time</td><td>ACT → ACT same bank (= tRAS+tRP)</td><td>Full open-use-close-reopen cycle.</td></tr>
-  <tr><td><strong>CL</strong></td><td>CAS Latency (Column Address Strobe latency)</td><td>RD → first data</td><td>Fixed clocks to fetch and drive data out.</td></tr>
-  <tr><td><strong>tWR</strong></td><td>Write Recovery time</td><td>last write data → PRE</td><td>Written data must settle into cells before the row closes.</td></tr>
-  <tr><td><strong>tWTR</strong></td><td>Write-to-Read delay</td><td>write → read</td><td>Internal data path must turn around.</td></tr>
-  <tr><td><strong>tRFC</strong></td><td>Refresh Cycle time</td><td>length of a REFRESH</td><td>Refreshing rows takes real time; the chip is busy.</td></tr>
-  <tr><td><strong>tREFI</strong></td><td>Refresh Interval (average)</td><td>avg gap between REF (~7.8 µs)</td><td>Paces refresh so all cells are covered within 64 ms.</td></tr>
-  <tr><td><strong>tRRD</strong></td><td>Row-to-Row Delay</td><td>ACT → ACT different banks</td><td>Each activation draws a current surge; space them out.</td></tr>
-  <tr><td><strong>tFAW</strong></td><td>Four-Activate Window</td><td>window allowing only 4 ACTs</td><td>Four activations in quick succession is the power ceiling.</td></tr>
-  <tr><td><strong>tCCD_S / _L</strong></td><td>Column-to-Column Delay (CAS-to-CAS), Short / Long</td><td>col → col, short / long</td><td>Back-to-back reads are faster across bank groups than within one.</td></tr>
-</table>
-
-<h2>Every timing, drawn</h2>
-<p>The read above covers <code>tRCD</code>, <code>CL</code>, <code>tRAS</code>, <code>tRP</code> and
-<code>tRC</code>. The examples below cover the rest. Boxes are centred on the clock where the command is
-issued, and each drawing is to scale for a typical DDR4-3200 (22-22-22) x8 chip.</p>
-
-<h3>Example 1: write, then close the row (tWR)</h3>
+<h3>Example 2: write, then close the row (tWR)</h3>
 <figure>
 <svg viewBox="0 0 640 174" xmlns="http://www.w3.org/2000/svg" role="img"
      aria-label="Write timeline: ACT, WR after tRCD, data after CWL, PRE only after tWR, next ACT after tRP">
@@ -120,7 +119,7 @@ Here <code>tRAS</code> has already passed, but PRE still has to wait for <code>t
 <code>CWL</code> (CAS Write Latency) is the write version of CL: WR to first write data.</figcaption>
 </figure>
 
-<h3>Example 2: write, then read (tWTR)</h3>
+<h3>Example 3: write, then read (tWTR)</h3>
 <figure>
 <svg viewBox="0 0 640 236" xmlns="http://www.w3.org/2000/svg" role="img"
      aria-label="Write to read: RD allowed after tWTR_S in a different bank group, after the longer tWTR_L in the same bank group">
@@ -154,7 +153,7 @@ may a RD be issued, and its data still takes <code>CL</code> to arrive. The wait
 (<code>_S</code>) when the read goes to a different bank group and long (<code>_L</code>) in the same one.</figcaption>
 </figure>
 
-<h3>Example 3: back-to-back reads (tCCD_S and tCCD_L)</h3>
+<h3>Example 4: back-to-back reads (tCCD_S and tCCD_L)</h3>
 <figure>
 <svg viewBox="0 0 640 236" xmlns="http://www.w3.org/2000/svg" role="img"
      aria-label="Four reads: across bank groups data is continuous, within one bank group data has gaps">
@@ -196,7 +195,7 @@ that hop between bank groups keep the bus full. <code>tCCD_L</code> is longer, s
 one bank group leave gaps.</figcaption>
 </figure>
 
-<h3>Example 4: opening rows in many banks (tRRD and tFAW)</h3>
+<h3>Example 5: opening rows in many banks (tRRD and tFAW)</h3>
 <figure>
 <svg viewBox="0 0 640 182" xmlns="http://www.w3.org/2000/svg" role="img"
      aria-label="Activates: spaced by tRRD, with the fifth ACT held until tFAW ends">
@@ -231,7 +230,7 @@ neighbours, and <code>tFAW</code> limits the group: the fifth ACT (orange) must 
 In the same bank group the spacing is the longer <code>tRRD_L</code>.</figcaption>
 </figure>
 
-<h3>Example 5: refresh (tREFI and tRFC)</h3>
+<h3>Example 6: refresh (tREFI and tRFC)</h3>
 <figure>
 <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img"
      aria-label="Refresh: a short busy time tRFC repeats every tREFI; zoomed view shows REF, busy, then ACT">
