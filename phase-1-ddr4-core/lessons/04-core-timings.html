@@ -63,19 +63,19 @@ next ACT.</figcaption>
 
 <h2>The timings and what they protect</h2>
 <table>
-  <tr><th>Timing</th><th>Meaning</th><th>Physical reason</th></tr>
-  <tr><td><strong>tRCD</strong></td><td>ACT → RD/WR</td><td>Sense amps need time to latch the row into the row buffer.</td></tr>
-  <tr><td><strong>tRP</strong></td><td>PRE → next ACT</td><td>Bit lines must reset to the midpoint before a new row opens.</td></tr>
-  <tr><td><strong>tRAS</strong></td><td>ACT → PRE (min)</td><td>The destructive read must be fully restored before closing.</td></tr>
-  <tr><td><strong>tRC</strong></td><td>ACT → ACT same bank (= tRAS+tRP)</td><td>Full open-use-close-reopen cycle.</td></tr>
-  <tr><td><strong>CL</strong></td><td>RD → first data</td><td>Fixed clocks to fetch and drive data out.</td></tr>
-  <tr><td><strong>tWR</strong></td><td>last write data → PRE</td><td>Written data must settle into cells before the row closes.</td></tr>
-  <tr><td><strong>tWTR</strong></td><td>write → read</td><td>Internal data path must turn around.</td></tr>
-  <tr><td><strong>tRFC</strong></td><td>length of a REFRESH</td><td>Refreshing rows takes real time; the chip is busy.</td></tr>
-  <tr><td><strong>tREFI</strong></td><td>avg gap between REF (~7.8 µs)</td><td>Paces refresh so all cells are covered within 64 ms.</td></tr>
-  <tr><td><strong>tRRD</strong></td><td>ACT → ACT different banks</td><td>Each activation draws a current surge; space them out.</td></tr>
-  <tr><td><strong>tFAW</strong></td><td>window allowing only 4 ACTs</td><td>Four activations in quick succession is the power ceiling.</td></tr>
-  <tr><td><strong>tCCD_S / _L</strong></td><td>col → col, short / long</td><td>Back-to-back reads are faster across bank groups than within one.</td></tr>
+  <tr><th>Timing</th><th>Full form</th><th>Meaning</th><th>Physical reason</th></tr>
+  <tr><td><strong>tRCD</strong></td><td>RAS-to-CAS Delay (row-to-column delay)</td><td>ACT → RD/WR</td><td>Sense amps need time to latch the row into the row buffer.</td></tr>
+  <tr><td><strong>tRP</strong></td><td>Row Precharge time</td><td>PRE → next ACT</td><td>Bit lines must reset to the midpoint before a new row opens.</td></tr>
+  <tr><td><strong>tRAS</strong></td><td>Row Active time (Row Address Strobe)</td><td>ACT → PRE (min)</td><td>The destructive read must be fully restored before closing.</td></tr>
+  <tr><td><strong>tRC</strong></td><td>Row Cycle time</td><td>ACT → ACT same bank (= tRAS+tRP)</td><td>Full open-use-close-reopen cycle.</td></tr>
+  <tr><td><strong>CL</strong></td><td>CAS Latency (Column Address Strobe latency)</td><td>RD → first data</td><td>Fixed clocks to fetch and drive data out.</td></tr>
+  <tr><td><strong>tWR</strong></td><td>Write Recovery time</td><td>last write data → PRE</td><td>Written data must settle into cells before the row closes.</td></tr>
+  <tr><td><strong>tWTR</strong></td><td>Write-to-Read delay</td><td>write → read</td><td>Internal data path must turn around.</td></tr>
+  <tr><td><strong>tRFC</strong></td><td>Refresh Cycle time</td><td>length of a REFRESH</td><td>Refreshing rows takes real time; the chip is busy.</td></tr>
+  <tr><td><strong>tREFI</strong></td><td>Refresh Interval (average)</td><td>avg gap between REF (~7.8 µs)</td><td>Paces refresh so all cells are covered within 64 ms.</td></tr>
+  <tr><td><strong>tRRD</strong></td><td>Row-to-Row Delay</td><td>ACT → ACT different banks</td><td>Each activation draws a current surge; space them out.</td></tr>
+  <tr><td><strong>tFAW</strong></td><td>Four-Activate Window</td><td>window allowing only 4 ACTs</td><td>Four activations in quick succession is the power ceiling.</td></tr>
+  <tr><td><strong>tCCD_S / _L</strong></td><td>Column-to-Column Delay (CAS-to-CAS), Short / Long</td><td>col → col, short / long</td><td>Back-to-back reads are faster across bank groups than within one.</td></tr>
 </table>
 
 <div class="box why">
