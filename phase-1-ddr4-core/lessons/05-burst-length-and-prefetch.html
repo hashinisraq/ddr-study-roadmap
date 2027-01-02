@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson 1.5 - Burst Length, Prefetch &amp; Auto-precharge</title>
 <link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .b-cmd{fill:#eaf0fb;stroke:#2d5bd0;stroke-width:1.3}
+  .b-wait{fill:#fdf2e0;stroke:#9a5b00;stroke-width:1.3}
+  .b-dat{fill:#e7f6ef;stroke:#0f7b5a;stroke-width:1.3}
+  .b-clk{fill:none;stroke:#2d5bd0;stroke-width:1.8}
+  .b-g{stroke:#b9c1cd;stroke-width:1;stroke-dasharray:3 3}
+  .b-sp{fill:none;stroke:#9a5b00;stroke-width:1.3}
+  .b-t{font:600 11.5px 'Segoe UI',sans-serif;fill:#1a1f2b;text-anchor:middle}
+  .b-h{font:600 12.5px 'Segoe UI',sans-serif;fill:#1a1f2b}
+  .b-k{font:12px 'Segoe UI',sans-serif;fill:#5b6472}
+  .b-m{font:11px 'Segoe UI',sans-serif;fill:#5b6472;text-anchor:middle}
+  .b-s{font:600 12px 'Segoe UI',sans-serif;fill:#9a5b00;text-anchor:middle}
+</style>
 </head>
 <body>
 <nav class="navbar">
@@ -23,21 +36,129 @@
 
 <p class="kicker">Phase 1 · Lesson 5</p>
 <h1>Burst Length, Prefetch &amp; Auto-precharge</h1>
-<p class="lead">How one READ moves a whole cache line, how a slow array feeds a fast bus, and
+<p class="lead">What a burst is, how one READ moves a whole cache line, how a slow array feeds a fast bus, and
 how to close a row automatically.</p>
 
+<h2>Start here: what is a burst?</h2>
+<p>A <strong>burst</strong> is a group of data pieces sent <strong>back to back</strong> after
+<strong>one</strong> READ or WRITE command. You give the starting column once, and the chip also
+delivers the neighbouring columns without being asked again.</p>
+
+<div class="box analogy">
+  <span class="label">Analogy</span>
+  You need 8 eggs from the shop. You could make 8 trips and carry one egg each time, or make one trip
+  and bring back a box of 8. The trip is the slow part, so you bring the whole box. A burst is the box.
+</div>
+
+<figure>
+<svg viewBox="0 0 640 144" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Without a burst every piece of data needs its own read and wait; with a burst one read returns eight pieces">
+  <text class="b-h" x="8" y="20">Imagine no burst: one command per piece of data</text>
+  <rect class="b-cmd" x="8" y="32" width="34" height="26"/><text class="b-t" x="25.0" y="49">RD</text>
+  <rect class="b-wait" x="42" y="32" width="76" height="26"/><text class="b-t" x="80.0" y="49">wait</text>
+  <rect class="b-dat" x="118" y="32" width="24" height="26"/><text class="b-t" x="130.0" y="49">0</text>
+  <rect class="b-cmd" x="150" y="32" width="34" height="26"/><text class="b-t" x="167.0" y="49">RD</text>
+  <rect class="b-wait" x="184" y="32" width="76" height="26"/><text class="b-t" x="222.0" y="49">wait</text>
+  <rect class="b-dat" x="260" y="32" width="24" height="26"/><text class="b-t" x="272.0" y="49">1</text>
+  <rect class="b-cmd" x="292" y="32" width="34" height="26"/><text class="b-t" x="309.0" y="49">RD</text>
+  <rect class="b-wait" x="326" y="32" width="76" height="26"/><text class="b-t" x="364.0" y="49">wait</text>
+  <rect class="b-dat" x="402" y="32" width="24" height="26"/><text class="b-t" x="414.0" y="49">2</text>
+  <rect class="b-cmd" x="434" y="32" width="34" height="26"/><text class="b-t" x="451.0" y="49">RD</text>
+  <rect class="b-wait" x="468" y="32" width="76" height="26"/><text class="b-t" x="506.0" y="49">wait</text>
+  <rect class="b-dat" x="544" y="32" width="24" height="26"/><text class="b-t" x="556.0" y="49">3</text>
+  <text class="b-k" x="578" y="49">... 4 more</text>
+  <text class="b-h" x="8" y="96">With a burst: one command, 8 pieces of data in a row</text>
+  <rect class="b-cmd" x="8" y="108" width="34" height="26"/><text class="b-t" x="25.0" y="125">RD</text>
+  <rect class="b-wait" x="42" y="108" width="76" height="26"/><text class="b-t" x="80.0" y="125">wait</text>
+  <rect class="b-dat" x="118" y="108" width="24" height="26"/><text class="b-t" x="130.0" y="125">0</text>
+  <rect class="b-dat" x="142" y="108" width="24" height="26"/><text class="b-t" x="154.0" y="125">1</text>
+  <rect class="b-dat" x="166" y="108" width="24" height="26"/><text class="b-t" x="178.0" y="125">2</text>
+  <rect class="b-dat" x="190" y="108" width="24" height="26"/><text class="b-t" x="202.0" y="125">3</text>
+  <rect class="b-dat" x="214" y="108" width="24" height="26"/><text class="b-t" x="226.0" y="125">4</text>
+  <rect class="b-dat" x="238" y="108" width="24" height="26"/><text class="b-t" x="250.0" y="125">5</text>
+  <rect class="b-dat" x="262" y="108" width="24" height="26"/><text class="b-t" x="274.0" y="125">6</text>
+  <rect class="b-dat" x="286" y="108" width="24" height="26"/><text class="b-t" x="298.0" y="125">7</text>
+  <text class="b-k" x="320" y="125">done</text>
+</svg>
+<figcaption>Same 8 pieces of data. Without a burst you ask and wait 8 times; with a burst you ask and wait once.</figcaption>
+</figure>
+
+<p>Why this helps:</p>
+<ul>
+  <li><strong>The wait is paid once.</strong> Getting the first data takes time (<code>CL</code>, from the
+  last lesson). The rest of the burst follows immediately.</li>
+  <li><strong>Fewer commands.</strong> One command covers 8 transfers, so the command wires are free to
+  work on other banks.</li>
+  <li><strong>Programs usually want the neighbours too.</strong> If you read one item of a list, you will
+  probably read the next one soon.</li>
+</ul>
+
+<h2>Three words: beat, burst, burst length</h2>
+<table>
+  <tr><th>Word</th><th>Meaning</th></tr>
+  <tr><td><strong>Beat</strong></td><td>One transfer. Each data pin (DQ) carries 1 bit per beat.</td></tr>
+  <tr><td><strong>Burst</strong></td><td>All the beats that come from one READ or WRITE command.</td></tr>
+  <tr><td><strong>Burst length (BL)</strong></td><td>How many beats are in the burst. BL8 means 8 beats.</td></tr>
+</table>
+
+<figure>
+<svg viewBox="0 0 640 162" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Eight beats on one data pin, one on every clock edge, taking four clocks">
+  <text class="b-k" x="8" y="50">Clock</text>
+  <path class="b-clk" d="M94 60H120V30H172V60H224V30H276V60H328V30H380V60H432V30H484V60H536V30H562"/>
+  <text class="b-k" x="8" y="101">One DQ pin</text>
+  <path class="b-g" d="M120 24V84"/>
+  <path class="b-g" d="M172 24V84"/>
+  <path class="b-g" d="M224 24V84"/>
+  <path class="b-g" d="M276 24V84"/>
+  <path class="b-g" d="M328 24V84"/>
+  <path class="b-g" d="M380 24V84"/>
+  <path class="b-g" d="M432 24V84"/>
+  <path class="b-g" d="M484 24V84"/>
+  <path class="b-g" d="M536 24V84"/>
+  <rect class="b-dat" x="120" y="84" width="52" height="26"/><text class="b-t" x="146.0" y="101">beat 0</text>
+  <rect class="b-dat" x="172" y="84" width="52" height="26"/><text class="b-t" x="198.0" y="101">beat 1</text>
+  <rect class="b-dat" x="224" y="84" width="52" height="26"/><text class="b-t" x="250.0" y="101">beat 2</text>
+  <rect class="b-dat" x="276" y="84" width="52" height="26"/><text class="b-t" x="302.0" y="101">beat 3</text>
+  <rect class="b-dat" x="328" y="84" width="52" height="26"/><text class="b-t" x="354.0" y="101">beat 4</text>
+  <rect class="b-dat" x="380" y="84" width="52" height="26"/><text class="b-t" x="406.0" y="101">beat 5</text>
+  <rect class="b-dat" x="432" y="84" width="52" height="26"/><text class="b-t" x="458.0" y="101">beat 6</text>
+  <rect class="b-dat" x="484" y="84" width="52" height="26"/><text class="b-t" x="510.0" y="101">beat 7</text>
+  <text class="b-m" x="172" y="18">clock 1</text>
+  <text class="b-m" x="276" y="18">clock 2</text>
+  <text class="b-m" x="380" y="18">clock 3</text>
+  <text class="b-m" x="484" y="18">clock 4</text>
+  <path class="b-sp" d="M120 128V136M536 128V136M120 132H536"/>
+  <text class="b-s" x="328" y="152">one burst = 8 beats = 4 clocks</text>
+</svg>
+<figcaption>DDR sends one beat on every clock edge, rising and falling. That is 2 beats per clock, so 8 beats
+take 4 clocks.</figcaption>
+</figure>
+
+<h2>How much data is in one burst?</h2>
+<p>Build it up one step at a time, using x8 chips (8 data pins each):</p>
+<table>
+  <tr><th>What you look at</th><th>1 beat</th><th>1 burst (8 beats)</th></tr>
+  <tr><td>One DQ pin</td><td>1 bit</td><td>8 bits = 1 byte</td></tr>
+  <tr><td>One x8 chip (8 pins)</td><td>8 bits = 1 byte</td><td>8 bytes</td></tr>
+  <tr><td>One rank (8 chips, 64 pins)</td><td>64 bits = 8 bytes</td><td><strong>64 bytes</strong></td></tr>
+</table>
+
 <h2>Burst length 8 (BL8) = one cache line</h2>
-<p>DDR4 transfers data in a fixed <strong>burst of 8</strong> beats per DQ pin. Across a
-64-bit rank that is 8 × 64 bits = <strong>64 bytes</strong> - exactly one CPU cache line.
-DRAM bursts are deliberately sized to cache lines.</p>
+<p>A CPU does not fetch single bytes from memory. It fetches a fixed block called a
+<strong>cache line</strong>, usually 64 bytes. DDR4's normal burst of <strong>8</strong> beats across a
+64-bit rank is 8 × 64 bits = <strong>64 bytes</strong> - exactly one cache line. So one READ fills one
+cache line, and that match is deliberate.</p>
 
 <h2>The 8n prefetch: slow array, fast pins</h2>
+<p>A burst needs 8 beats ready to go, one on every clock edge. But the memory array inside the chip is
+too slow to look up a new column that often. The fix is to fetch all 8 together.</p>
 <p>The internal array is <strong>wide but slow</strong>; the external bus is <strong>narrow
 but very fast</strong> (double data rate). On a read the chip grabs <strong>8 columns at
 once</strong> internally (the "8n prefetch"), then shifts them out fast on the pins.</p>
 
 <figure>
-<svg viewBox="0 0 560 170" xmlns="http://www.w3.org/2000/svg" role="img"
+<svg viewBox="0 0 560 112" xmlns="http://www.w3.org/2000/svg" role="img"
      aria-label="8n prefetch: eight columns fetched internally then serialized on the pin">
   <style>
     .arr{fill:#eaf0fb;stroke:#2d5bd0;stroke-width:1.5}
@@ -60,7 +181,7 @@ once</strong> internally (the "8n prefetch"), then shifts them out fast on the p
   </g>
   <line class="a" x1="270" y1="60" x2="320" y2="60"/>
   <text class="k" x="300" y="100">serialize →</text>
-  <text class="k" x="330" y="30">One DQ pin: 8 fast beats (BL8, both clock edges)</text>
+  <text class="k" x="330" y="30">One DQ pin: 8 fast beats (BL8)</text>
   <g>
     <rect class="pin" x="330" y="45" width="24" height="30"/><text class="t" x="342" y="65">0</text>
     <rect class="pin" x="356" y="45" width="24" height="30"/><text class="t" x="368" y="65">1</text>
@@ -95,6 +216,8 @@ with auto-precharge, flagged by address bit <strong>A10</strong>). The bank
 <div class="box check">
   <span class="label">Check yourself</span>
   <ol style="margin:4px 0 0">
+    <li>In your own words: what is a beat, and what is a burst?</li>
+    <li>How many clocks does a BL8 burst take, and why not 8?</li>
     <li>Why is BL8 × 64-bit = 64 bytes significant?</li>
     <li>What problem does the 8n prefetch solve?</li>
     <li>When should you use auto-precharge, and when not?</li>
