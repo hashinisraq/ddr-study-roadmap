@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson 1.4 - DDR4 Core Timings</title>
 <link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .t-axis{stroke:#9aa4b2;stroke-width:1.2}
+  .t-guide{stroke:#b9c1cd;stroke-width:1;stroke-dasharray:3 3;fill:none}
+  .t-cmd{fill:#eaf0fb;stroke:#2d5bd0;stroke-width:1.4}
+  .t-data{fill:#e7f6ef;stroke:#0f7b5a;stroke-width:1.4}
+  .t-late,.t-busy{fill:#fdf2e0;stroke:#9a5b00;stroke-width:1.4}
+  .t-span{stroke:#9a5b00;stroke-width:1.3;fill:none}
+  .t-lab{font:600 11.5px 'Segoe UI',sans-serif;fill:#1a1f2b;text-anchor:middle}
+  .t-sp{font:600 11.5px 'Segoe UI',sans-serif;fill:#9a5b00;text-anchor:middle}
+  .t-row{font:11.5px 'Segoe UI',sans-serif;fill:#5b6472}
+  .t-note{font:600 12px 'Segoe UI',sans-serif;fill:#1a1f2b}
+</style>
 </head>
 <body>
 <nav class="navbar">
@@ -28,37 +40,31 @@ a physical delay the bank needs between commands.</p>
 
 <h2>A read, drawn on a timeline</h2>
 <figure>
-<svg viewBox="0 0 560 170" xmlns="http://www.w3.org/2000/svg" role="img"
-     aria-label="Timeline of ACT, RD, data burst, PRE with timings">
-  <style>
-    .axis{stroke:#9aa4b2;stroke-width:1.4}
-    .cmd{fill:#eaf0fb;stroke:#2d5bd0;stroke-width:1.5}
-    .burst{fill:#e7f6ef;stroke:#0f7b5a;stroke-width:1.5}
-    .lab{font:12px 'Segoe UI',sans-serif;fill:#1a1f2b;font-weight:600;text-anchor:middle}
-    .sp{font:11px 'Segoe UI',sans-serif;fill:#9a5b00;text-anchor:middle}
-    .span{stroke:#9a5b00;stroke-width:1.3}
-  </style>
-  <line class="axis" x1="30" y1="120" x2="540" y2="120"/>
-  <!-- ACT -->
-  <rect class="cmd" x="40" y="60" width="54" height="30" rx="5"/><text class="lab" x="67" y="80">ACT</text>
-  <!-- RD -->
-  <rect class="cmd" x="210" y="60" width="54" height="30" rx="5"/><text class="lab" x="237" y="80">RD</text>
-  <!-- data burst -->
-  <rect class="burst" x="330" y="60" width="90" height="30" rx="5"/><text class="lab" x="375" y="80">data BL8</text>
-  <!-- PRE -->
-  <rect class="cmd" x="460" y="60" width="60" height="30" rx="5"/><text class="lab" x="490" y="80">PRE</text>
-  <!-- tRCD span -->
-  <line class="span" x1="67" y1="45" x2="237" y2="45"/><text class="sp" x="150" y="40">tRCD</text>
-  <!-- CL span -->
-  <line class="span" x1="237" y1="110" x2="375" y2="110"/><text class="sp" x="306" y="106">CL</text>
-  <!-- tRAS span -->
-  <line class="span" x1="67" y1="140" x2="490" y2="140"/><text class="sp" x="280" y="155">tRAS (min row-open)</text>
-  <!-- tRP note after PRE -->
-  <text class="sp" x="525" y="50">then tRP</text>
+<svg viewBox="0 0 640 202" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Read timeline: ACT, RD after tRCD, data after CL, PRE after tRAS, next ACT after tRP">
+  <line class="t-guide" x1="104.0" y1="30" x2="104.0" y2="186"/>
+  <line class="t-guide" x1="252.2" y1="30" x2="252.2" y2="120"/>
+  <line class="t-guide" x1="400.4" y1="114" x2="400.4" y2="150"/>
+  <line class="t-guide" x1="454.3" y1="30" x2="454.3" y2="160"/>
+  <line class="t-guide" x1="602.5" y1="30" x2="602.5" y2="186"/>
+  <line class="t-axis" x1="82" y1="70" x2="636" y2="70"/>
+  <line class="t-axis" x1="82" y1="114" x2="636" y2="114"/>
+  <text class="t-row" x="4" y="61.0">Commands</text>
+  <text class="t-row" x="4" y="105.0">Data</text>
+  <rect class="t-cmd" x="85.0" y="44" width="38" height="26" rx="4"/><text class="t-lab" x="104.0" y="61">ACT</text>
+  <rect class="t-cmd" x="233.2" y="44" width="38" height="26" rx="4"/><text class="t-lab" x="252.2" y="61">RD</text>
+  <rect class="t-cmd" x="435.3" y="44" width="38" height="26" rx="4"/><text class="t-lab" x="454.3" y="61">PRE</text>
+  <rect class="t-cmd" x="583.5" y="44" width="38" height="26" rx="4"/><text class="t-lab" x="602.5" y="61">ACT</text>
+  <rect class="t-data" x="400.4" y="88" width="26.9" height="26"/><text class="t-lab" x="413.9" y="105">BL8</text>
+  <path class="t-span" d="M104.0 26V34M252.2 26V34M104.0 30H252.2"/><text class="t-sp" x="178.1" y="24">tRCD</text>
+  <path class="t-span" d="M454.3 26V34M602.5 26V34M454.3 30H602.5"/><text class="t-sp" x="528.4" y="24">tRP</text>
+  <path class="t-span" d="M252.2 128V136M400.4 128V136M252.2 132H400.4"/><text class="t-sp" x="326.3" y="126">CL</text>
+  <path class="t-span" d="M104.0 156V164M454.3 156V164M104.0 160H454.3"/><text class="t-sp" x="279.1" y="154">tRAS (min row-open)</text>
+  <path class="t-span" d="M104.0 184V192M602.5 184V192M104.0 188H602.5"/><text class="t-sp" x="353.2" y="182">tRC = tRAS + tRP</text>
 </svg>
-<figcaption>ACT opens the row; after <code>tRCD</code> you may RD; data appears <code>CL</code>
+<figcaption>ACT opens the row; after <code>tRCD</code> you may RD; the first data appears <code>CL</code>
 later; the row must stay open ≥ <code>tRAS</code>; after PRE, wait <code>tRP</code> before the
-next ACT.</figcaption>
+next ACT. ACT to ACT in the same bank is therefore at least <code>tRC</code>.</figcaption>
 </figure>
 
 <h2>The timings and what they protect</h2>
@@ -76,6 +82,196 @@ next ACT.</figcaption>
   <tr><td><strong>tRRD</strong></td><td>Row-to-Row Delay</td><td>ACT → ACT different banks</td><td>Each activation draws a current surge; space them out.</td></tr>
   <tr><td><strong>tFAW</strong></td><td>Four-Activate Window</td><td>window allowing only 4 ACTs</td><td>Four activations in quick succession is the power ceiling.</td></tr>
   <tr><td><strong>tCCD_S / _L</strong></td><td>Column-to-Column Delay (CAS-to-CAS), Short / Long</td><td>col → col, short / long</td><td>Back-to-back reads are faster across bank groups than within one.</td></tr>
+</table>
+
+<h2>Every timing, drawn</h2>
+<p>The read above covers <code>tRCD</code>, <code>CL</code>, <code>tRAS</code>, <code>tRP</code> and
+<code>tRC</code>. The examples below cover the rest. Boxes are centred on the clock where the command is
+issued, and each drawing is to scale for a typical DDR4-3200 (22-22-22) x8 chip.</p>
+
+<h3>Example 1: write, then close the row (tWR)</h3>
+<figure>
+<svg viewBox="0 0 640 174" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Write timeline: ACT, WR after tRCD, data after CWL, PRE only after tWR, next ACT after tRP">
+  <line class="t-guide" x1="104.0" y1="30" x2="104.0" y2="160"/>
+  <line class="t-guide" x1="229.2" y1="30" x2="229.2" y2="132"/>
+  <line class="t-guide" x1="320.2" y1="114" x2="320.2" y2="132"/>
+  <line class="t-guide" x1="342.9" y1="114" x2="342.9" y2="132"/>
+  <line class="t-guide" x1="479.5" y1="30" x2="479.5" y2="160"/>
+  <line class="t-guide" x1="399.8" y1="148" x2="399.8" y2="160"/>
+  <line class="t-guide" x1="604.6" y1="30" x2="604.6" y2="44"/>
+  <line class="t-axis" x1="82" y1="70" x2="636" y2="70"/>
+  <line class="t-axis" x1="82" y1="114" x2="636" y2="114"/>
+  <text class="t-row" x="4" y="61.0">Commands</text>
+  <text class="t-row" x="4" y="105.0">Data</text>
+  <rect class="t-cmd" x="85.0" y="44" width="38" height="26" rx="4"/><text class="t-lab" x="104.0" y="61">ACT</text>
+  <rect class="t-cmd" x="210.2" y="44" width="38" height="26" rx="4"/><text class="t-lab" x="229.2" y="61">WR</text>
+  <rect class="t-cmd" x="460.5" y="44" width="38" height="26" rx="4"/><text class="t-lab" x="479.5" y="61">PRE</text>
+  <rect class="t-cmd" x="585.6" y="44" width="38" height="26" rx="4"/><text class="t-lab" x="604.6" y="61">ACT</text>
+  <rect class="t-data" x="320.2" y="88" width="22.8" height="26"/><text class="t-lab" x="331.6" y="105">BL8</text>
+  <path class="t-span" d="M104.0 26V34M229.2 26V34M104.0 30H229.2"/><text class="t-sp" x="166.6" y="24">tRCD</text>
+  <path class="t-span" d="M479.5 26V34M604.6 26V34M479.5 30H604.6"/><text class="t-sp" x="542.0" y="24">tRP</text>
+  <path class="t-span" d="M229.2 128V136M320.2 128V136M229.2 132H320.2"/><text class="t-sp" x="274.7" y="126">CWL</text>
+  <path class="t-span" d="M342.9 128V136M479.5 128V136M342.9 132H479.5"/><text class="t-sp" x="411.2" y="126">tWR</text>
+  <path class="t-span" d="M104.0 156V164M399.8 156V164M104.0 160H399.8"/><text class="t-sp" x="251.9" y="154">tRAS is already met here</text>
+</svg>
+<figcaption><code>tWR</code> starts at the <em>end</em> of the write data, not at the WR command.
+Here <code>tRAS</code> has already passed, but PRE still has to wait for <code>tWR</code>.
+<code>CWL</code> (CAS Write Latency) is the write version of CL: WR to first write data.</figcaption>
+</figure>
+
+<h3>Example 2: write, then read (tWTR)</h3>
+<figure>
+<svg viewBox="0 0 640 236" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Write to read: RD allowed after tWTR_S in a different bank group, after the longer tWTR_L in the same bank group">
+  <line class="t-guide" x1="274.7" y1="30" x2="274.7" y2="88"/>
+  <line class="t-guide" x1="308.8" y1="30" x2="308.8" y2="44"/>
+  <line class="t-axis" x1="82" y1="70" x2="636" y2="70"/>
+  <line class="t-axis" x1="82" y1="114" x2="636" y2="114"/>
+  <line class="t-guide" x1="274.7" y1="144" x2="274.7" y2="202"/>
+  <line class="t-guide" x1="377.1" y1="144" x2="377.1" y2="158"/>
+  <line class="t-axis" x1="82" y1="184" x2="636" y2="184"/>
+  <line class="t-axis" x1="82" y1="228" x2="636" y2="228"/>
+  <text class="t-row" x="4" y="61.0">Commands</text>
+  <text class="t-row" x="4" y="105.0">Data</text>
+  <text class="t-note" x="636" y="28" text-anchor="end">Different bank group</text>
+  <rect class="t-cmd" x="87.0" y="44" width="34" height="26" rx="4"/><text class="t-lab" x="104.0" y="61">WR</text>
+  <rect class="t-cmd" x="291.8" y="44" width="34" height="26" rx="4"/><text class="t-lab" x="308.8" y="61">RD</text>
+  <rect class="t-data" x="240.5" y="88" width="34.1" height="26"/><text class="t-lab" x="257.6" y="105">write</text>
+  <rect class="t-data" x="496.5" y="88" width="34.1" height="26"/><text class="t-lab" x="513.6" y="105">read</text>
+  <path class="t-span" d="M274.7 26V34M308.8 26V34M274.7 30H308.8"/><text class="t-sp" x="291.8" y="24">tWTR_S</text>
+  <text class="t-row" x="4" y="175.0">Commands</text>
+  <text class="t-row" x="4" y="219.0">Data</text>
+  <text class="t-note" x="636" y="142" text-anchor="end">Same bank group</text>
+  <rect class="t-cmd" x="87.0" y="158" width="34" height="26" rx="4"/><text class="t-lab" x="104.0" y="175">WR</text>
+  <rect class="t-cmd" x="360.1" y="158" width="34" height="26" rx="4"/><text class="t-lab" x="377.1" y="175">RD</text>
+  <rect class="t-data" x="240.5" y="202" width="34.1" height="26"/><text class="t-lab" x="257.6" y="219">write</text>
+  <rect class="t-data" x="564.8" y="202" width="34.1" height="26"/><text class="t-lab" x="581.9" y="219">read</text>
+  <path class="t-span" d="M274.7 140V148M377.1 140V148M274.7 144H377.1"/><text class="t-sp" x="325.9" y="138">tWTR_L</text>
+</svg>
+<figcaption>Like <code>tWR</code>, <code>tWTR</code> is counted from the end of the write data. Only then
+may a RD be issued, and its data still takes <code>CL</code> to arrive. The wait is short
+(<code>_S</code>) when the read goes to a different bank group and long (<code>_L</code>) in the same one.</figcaption>
+</figure>
+
+<h3>Example 3: back-to-back reads (tCCD_S and tCCD_L)</h3>
+<figure>
+<svg viewBox="0 0 640 236" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Four reads: across bank groups data is continuous, within one bank group data has gaps">
+  <line class="t-axis" x1="82" y1="70" x2="636" y2="70"/>
+  <line class="t-axis" x1="82" y1="114" x2="636" y2="114"/>
+  <line class="t-guide" x1="104.0" y1="30" x2="104.0" y2="44"/>
+  <line class="t-guide" x1="143.4" y1="30" x2="143.4" y2="44"/>
+  <line class="t-axis" x1="82" y1="184" x2="636" y2="184"/>
+  <line class="t-axis" x1="82" y1="228" x2="636" y2="228"/>
+  <line class="t-guide" x1="104.0" y1="144" x2="104.0" y2="158"/>
+  <line class="t-guide" x1="182.8" y1="144" x2="182.8" y2="158"/>
+  <text class="t-row" x="4" y="61.0">Commands</text>
+  <text class="t-row" x="4" y="105.0">Data</text>
+  <text class="t-note" x="636" y="28" text-anchor="end">Different bank groups</text>
+  <rect class="t-cmd" x="90.0" y="44" width="28" height="26" rx="4"/><text class="t-lab" x="104.0" y="61">RD</text>
+  <rect class="t-data" x="320.6" y="88" width="39.4" height="26"/><text class="t-lab" x="340.3" y="105">D0</text>
+  <rect class="t-cmd" x="129.4" y="44" width="28" height="26" rx="4"/><text class="t-lab" x="143.4" y="61">RD</text>
+  <rect class="t-data" x="360.0" y="88" width="39.4" height="26"/><text class="t-lab" x="379.7" y="105">D1</text>
+  <rect class="t-cmd" x="168.8" y="44" width="28" height="26" rx="4"/><text class="t-lab" x="182.8" y="61">RD</text>
+  <rect class="t-data" x="399.4" y="88" width="39.4" height="26"/><text class="t-lab" x="419.1" y="105">D2</text>
+  <rect class="t-cmd" x="208.2" y="44" width="28" height="26" rx="4"/><text class="t-lab" x="222.2" y="61">RD</text>
+  <rect class="t-data" x="438.8" y="88" width="39.4" height="26"/><text class="t-lab" x="458.5" y="105">D3</text>
+  <path class="t-span" d="M104.0 26V34M143.4 26V34M104.0 30H143.4"/><text class="t-sp" x="123.7" y="24">tCCD_S</text>
+  <text class="t-row" x="4" y="175.0">Commands</text>
+  <text class="t-row" x="4" y="219.0">Data</text>
+  <text class="t-note" x="636" y="142" text-anchor="end">Same bank group</text>
+  <rect class="t-cmd" x="90.0" y="158" width="28" height="26" rx="4"/><text class="t-lab" x="104.0" y="175">RD</text>
+  <rect class="t-data" x="320.6" y="202" width="39.4" height="26"/><text class="t-lab" x="340.3" y="219">D0</text>
+  <rect class="t-cmd" x="168.8" y="158" width="28" height="26" rx="4"/><text class="t-lab" x="182.8" y="175">RD</text>
+  <rect class="t-data" x="399.4" y="202" width="39.4" height="26"/><text class="t-lab" x="419.1" y="219">D1</text>
+  <rect class="t-cmd" x="247.5" y="158" width="28" height="26" rx="4"/><text class="t-lab" x="261.5" y="175">RD</text>
+  <rect class="t-data" x="478.2" y="202" width="39.4" height="26"/><text class="t-lab" x="497.8" y="219">D2</text>
+  <rect class="t-cmd" x="326.3" y="158" width="28" height="26" rx="4"/><text class="t-lab" x="340.3" y="175">RD</text>
+  <rect class="t-data" x="556.9" y="202" width="39.4" height="26"/><text class="t-lab" x="576.6" y="219">D3</text>
+  <path class="t-span" d="M104.0 140V148M182.8 140V148M104.0 144H182.8"/><text class="t-sp" x="143.4" y="138">tCCD_L</text>
+</svg>
+<figcaption>One BL8 burst fills the data bus for 4 clocks. <code>tCCD_S</code> is also 4 clocks, so reads
+that hop between bank groups keep the bus full. <code>tCCD_L</code> is longer, so reads that stay in
+one bank group leave gaps.</figcaption>
+</figure>
+
+<h3>Example 4: opening rows in many banks (tRRD and tFAW)</h3>
+<figure>
+<svg viewBox="0 0 640 182" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Activates: spaced by tRRD, with the fifth ACT held until tFAW ends">
+  <line class="t-axis" x1="82" y1="70" x2="636" y2="70"/>
+  <line class="t-guide" x1="104.0" y1="30" x2="104.0" y2="44"/>
+  <line class="t-guide" x1="159.4" y1="30" x2="159.4" y2="44"/>
+  <line class="t-guide" x1="104.0" y1="44" x2="104.0" y2="98"/>
+  <line class="t-guide" x1="574.5" y1="44" x2="574.5" y2="98"/>
+  <line class="t-axis" x1="82" y1="176" x2="636" y2="176"/>
+  <line class="t-guide" x1="104.0" y1="136" x2="104.0" y2="150"/>
+  <line class="t-guide" x1="214.7" y1="136" x2="214.7" y2="150"/>
+  <text class="t-row" x="4" y="61.0">Commands</text>
+  <text class="t-note" x="636" y="28" text-anchor="end">Different bank groups</text>
+  <rect class="t-cmd" x="83.0" y="44" width="42" height="26" rx="4"/><text class="t-lab" x="104.0" y="61">ACT1</text>
+  <rect class="t-cmd" x="138.4" y="44" width="42" height="26" rx="4"/><text class="t-lab" x="159.4" y="61">ACT2</text>
+  <rect class="t-cmd" x="193.7" y="44" width="42" height="26" rx="4"/><text class="t-lab" x="214.7" y="61">ACT3</text>
+  <rect class="t-cmd" x="249.1" y="44" width="42" height="26" rx="4"/><text class="t-lab" x="270.1" y="61">ACT4</text>
+  <path class="t-span" d="M104.0 26V34M159.4 26V34M104.0 30H159.4"/><text class="t-sp" x="131.7" y="24">tRRD_S</text>
+  <rect class="t-late" x="553.5" y="44" width="42" height="26" rx="4"/><text class="t-lab" x="574.5" y="61">ACT5</text>
+  <path class="t-span" d="M104.0 94V102M574.5 94V102M104.0 98H574.5"/><text class="t-sp" x="339.2" y="92">tFAW: at most 4 ACTs in this window</text>
+  <text class="t-row" x="4" y="167.0">Commands</text>
+  <text class="t-note" x="636" y="134" text-anchor="end">Same bank group</text>
+  <rect class="t-cmd" x="83.0" y="150" width="42" height="26" rx="4"/><text class="t-lab" x="104.0" y="167">ACT1</text>
+  <rect class="t-cmd" x="193.7" y="150" width="42" height="26" rx="4"/><text class="t-lab" x="214.7" y="167">ACT2</text>
+  <rect class="t-cmd" x="304.4" y="150" width="42" height="26" rx="4"/><text class="t-lab" x="325.4" y="167">ACT3</text>
+  <rect class="t-cmd" x="415.1" y="150" width="42" height="26" rx="4"/><text class="t-lab" x="436.1" y="167">ACT4</text>
+  <path class="t-span" d="M104.0 132V140M214.7 132V140M104.0 136H214.7"/><text class="t-sp" x="159.3" y="130">tRRD_L</text>
+</svg>
+<figcaption>Every ACT here opens a row in a different bank. <code>tRRD</code> spaces each pair of
+neighbours, and <code>tFAW</code> limits the group: the fifth ACT (orange) must wait until
+<code>tFAW</code> has passed since the first, even though <code>tRRD</code> alone would let it go earlier.
+In the same bank group the spacing is the longer <code>tRRD_L</code>.</figcaption>
+</figure>
+
+<h3>Example 5: refresh (tREFI and tRFC)</h3>
+<figure>
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Refresh: a short busy time tRFC repeats every tREFI; zoomed view shows REF, busy, then ACT">
+  <line class="t-axis" x1="82" y1="70" x2="636" y2="70"/>
+  <line class="t-guide" x1="104.0" y1="30" x2="104.0" y2="44"/>
+  <line class="t-guide" x1="344.6" y1="30" x2="344.6" y2="44"/>
+  <line class="t-guide" x1="585.2" y1="30" x2="585.2" y2="44"/>
+  <path class="t-guide" d="M104.0 70L104.0 140M114.8 70L505.0 140"/>
+  <line class="t-axis" x1="82" y1="166" x2="636" y2="166"/>
+  <line class="t-guide" x1="104.0" y1="166" x2="104.0" y2="200"/>
+  <line class="t-guide" x1="505.0" y1="166" x2="505.0" y2="200"/>
+  <text class="t-row" x="4" y="61.0">Chip</text>
+  <rect class="t-data" x="114.8" y="44" width="229.8" height="26"/><text class="t-lab" x="229.7" y="61">normal reads and writes</text>
+  <rect class="t-data" x="355.4" y="44" width="229.8" height="26"/><text class="t-lab" x="470.3" y="61">normal reads and writes</text>
+  <rect class="t-busy" x="104.0" y="44" width="10.8" height="26"/>
+  <rect class="t-busy" x="344.6" y="44" width="10.8" height="26"/>
+  <rect class="t-busy" x="585.2" y="44" width="10.8" height="26"/>
+  <path class="t-span" d="M104.0 26V34M344.6 26V34M104.0 30H344.6"/><text class="t-sp" x="224.3" y="24">tREFI (~7.8 µs)</text>
+  <path class="t-span" d="M344.6 26V34M585.2 26V34M344.6 30H585.2"/><text class="t-sp" x="464.9" y="24">tREFI</text>
+  <text class="t-row" x="4" y="157.0">Zoomed in</text>
+  <rect class="t-busy" x="104.0" y="140" width="401.0" height="26"/><text class="t-lab" x="304.5" y="157">chip busy refreshing, no other commands</text>
+  <rect class="t-cmd" x="85.0" y="140" width="38" height="26" rx="4"/><text class="t-lab" x="104.0" y="157">REF</text>
+  <rect class="t-cmd" x="486.0" y="140" width="38" height="26" rx="4"/><text class="t-lab" x="505.0" y="157">ACT</text>
+  <path class="t-span" d="M104.0 196V204M505.0 196V204M104.0 200H505.0"/><text class="t-sp" x="304.5" y="194">tRFC (350 ns for an 8 Gb chip)</text>
+</svg>
+<figcaption><code>tREFI</code> is how <em>often</em> a refresh comes; <code>tRFC</code> is how <em>long</em>
+each one takes. In the top row the thin orange slices are <code>tRFC</code> at true scale: about 4.5% of
+the time. All banks must be precharged before REF is issued.</figcaption>
+</figure>
+
+<h3>The numbers used in these drawings</h3>
+<p>One clock is 0.625 ns at DDR4-3200. Values change with speed grade and chip density, so always take
+the real ones from the datasheet.</p>
+<table>
+  <tr><th>Timing</th><th>Clocks</th><th>Timing</th><th>Clocks</th></tr>
+  <tr><td>tRCD, tRP, CL</td><td>22 each</td><td>tWTR_S / tWTR_L</td><td>4 / 12</td></tr>
+  <tr><td>tRAS</td><td>52</td><td>tCCD_S / tCCD_L</td><td>4 / 8</td></tr>
+  <tr><td>tRC</td><td>74</td><td>tRRD_S / tRRD_L</td><td>4 / 8</td></tr>
+  <tr><td>CWL</td><td>16</td><td>tFAW</td><td>34</td></tr>
+  <tr><td>tWR</td><td>24</td><td>tRFC / tREFI</td><td>560 / 12,480</td></tr>
 </table>
 
 <div class="box why">
