@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson 1.7 - Initialization &amp; Training</title>
 <link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  .i-b{fill:#eaf0fb;stroke:#2d5bd0;stroke-width:1.4}
+  .i-g{fill:#e7f6ef;stroke:#0f7b5a;stroke-width:1.4}
+  .i-o{fill:#fdf2e0;stroke:#9a5b00;stroke-width:1.4}
+  .i-w{fill:none;stroke:#1a1f2b;stroke-width:1.6}
+  .i-ar{fill:none;stroke:#5b6472;stroke-width:1.5}
+  .i-ok{fill:none;stroke:#0f7b5a;stroke-width:2}
+  .i-badl{fill:none;stroke:#b3261e;stroke-width:1.4;stroke-dasharray:5 4}
+  .i-gd{fill:none;stroke:#b9c1cd;stroke-width:1;stroke-dasharray:3 3}
+  .i-sp{fill:none;stroke:#9a5b00;stroke-width:1.4}
+  .i-eye{fill:#eaf0fb;stroke:#2d5bd0;stroke-width:1.6}
+  .i-t{font:600 11.5px 'Segoe UI',sans-serif;fill:#1a1f2b}
+  .i-h{font:600 12.5px 'Segoe UI',sans-serif;fill:#1a1f2b}
+  .i-k{font:11.5px 'Segoe UI',sans-serif;fill:#5b6472}
+  .i-s{font:600 11.5px 'Segoe UI',sans-serif;fill:#9a5b00}
+  .i-good{font:600 11.5px 'Segoe UI',sans-serif;fill:#0f7b5a}
+  .i-bad{font:600 11.5px 'Segoe UI',sans-serif;fill:#b3261e}
+</style>
 </head>
 <body>
 <nav class="navbar">
@@ -23,69 +41,382 @@
 
 <p class="kicker">Phase 1 · Lesson 7</p>
 <h1>Initialization &amp; Training</h1>
-<p class="lead">You can't just power on and read. At DDR speeds the link must be
-<strong>tuned to the board</strong> before it works - this is the world of DDR firmware.</p>
+<p class="lead">You can't just power on and read. First the chip must be woken up in the right order,
+then the link must be <strong>tuned to the board</strong>. This lesson goes through it step by step.</p>
 
-<h2>The power-up sequence</h2>
-<p>Voltages and the RESET pin must come up in a defined order, after which the controller
-configures the chip's mode registers. Only then can training begin.</p>
-
-<h2>ZQ calibration</h2>
-<p>The chip calibrates its <strong>output-driver strength and ODT resistance</strong> against
-a precise external <strong>240 Ω reference resistor (RZQ)</strong>, so its impedances are
-correct despite process/temperature variation.</p>
-
-<h2>Write leveling - the fly-by problem</h2>
-<p>DDR4 routes the clock in a <strong>fly-by</strong> line that passes each chip in turn, so
-the clock arrives at each chip at a slightly <em>different</em> time. <strong>Write
-leveling</strong> measures that skew and delays each chip's data strobe (DQS) to re-align it
-with the clock at that chip.</p>
-
+<h2>The big picture</h2>
+<p>When power arrives, a DRAM chip knows nothing: not its speed, not its settings, not the board it sits on.
+Two jobs must be done before the first real read:</p>
+<ul>
+  <li><strong>Initialization:</strong> power up, reset and configure the chip. It is a fixed recipe.</li>
+  <li><strong>Training:</strong> measure the real delays and voltages on <em>this</em> board and adjust to
+  them. The answers differ from board to board.</li>
+</ul>
 <figure>
-<svg viewBox="0 0 560 160" xmlns="http://www.w3.org/2000/svg" role="img"
-     aria-label="Fly-by clock reaching chips at staggered times, corrected by write leveling">
-  <style>
-    .ctrl{fill:#eaf0fb;stroke:#2d5bd0;stroke-width:1.6}
-    .chip{fill:#e7f6ef;stroke:#0f7b5a;stroke-width:1.6}
-    .clkline{fill:none;stroke:#1a1f2b;stroke-width:2}
-    .t{font:11px 'Segoe UI',sans-serif;fill:#5b6472;text-anchor:middle}
-    .k{font:11.5px 'Segoe UI',sans-serif;fill:#1a1f2b;font-weight:600}
-  </style>
-  <rect class="ctrl" x="20" y="55" width="80" height="40" rx="6"/>
-  <text class="k" x="30" y="79">Controller</text>
-  <!-- fly-by clock -->
-  <path class="clkline" d="M100,75 H520"/>
-  <g>
-    <rect class="chip" x="160" y="55" width="60" height="40" rx="6"/><text class="t" x="190" y="79">chip 0</text>
-    <rect class="chip" x="280" y="55" width="60" height="40" rx="6"/><text class="t" x="310" y="79">chip 1</text>
-    <rect class="chip" x="400" y="55" width="60" height="40" rx="6"/><text class="t" x="430" y="79">chip 2</text>
-  </g>
-  <text class="t" x="190" y="115">clock @ t0</text>
-  <text class="t" x="310" y="115">@ t0+Δ</text>
-  <text class="t" x="430" y="115">@ t0+2Δ</text>
-  <text class="k" x="150" y="140" fill="#0f7b5a">write leveling delays each chip's DQS to match its own clock arrival</text>
+<svg viewBox="0 0 640 108" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Seven steps from power up to ready">
+  <rect class="i-b" x="6" y="14" width="78" height="50" rx="5"/>
+  <text class="i-t" x="45" y="34" text-anchor="middle">1</text>
+  <text class="i-t" x="45" y="52" text-anchor="middle">Power up</text>
+  <path class="i-ar" d="M85 39L96 39M90 35L96 39L90 43"/>
+  <rect class="i-b" x="97" y="14" width="78" height="50" rx="5"/>
+  <text class="i-t" x="136" y="34" text-anchor="middle">2</text>
+  <text class="i-t" x="136" y="52" text-anchor="middle">Reset</text>
+  <path class="i-ar" d="M176 39L187 39M181 35L187 39L181 43"/>
+  <rect class="i-b" x="188" y="14" width="78" height="50" rx="5"/>
+  <text class="i-t" x="227" y="34" text-anchor="middle">3</text>
+  <text class="i-t" x="227" y="52" text-anchor="middle">Clock, CKE</text>
+  <path class="i-ar" d="M267 39L278 39M272 35L278 39L272 43"/>
+  <rect class="i-b" x="279" y="14" width="78" height="50" rx="5"/>
+  <text class="i-t" x="318" y="34" text-anchor="middle">4</text>
+  <text class="i-t" x="318" y="52" text-anchor="middle">Mode regs</text>
+  <path class="i-ar" d="M358 39L369 39M363 35L369 39L363 43"/>
+  <rect class="i-o" x="370" y="14" width="78" height="50" rx="5"/>
+  <text class="i-t" x="409" y="34" text-anchor="middle">5</text>
+  <text class="i-t" x="409" y="52" text-anchor="middle">ZQ cal</text>
+  <path class="i-ar" d="M449 39L460 39M454 35L460 39L454 43"/>
+  <rect class="i-o" x="461" y="14" width="78" height="50" rx="5"/>
+  <text class="i-t" x="500" y="34" text-anchor="middle">6</text>
+  <text class="i-t" x="500" y="52" text-anchor="middle">Training</text>
+  <path class="i-ar" d="M540 39L551 39M545 35L551 39L545 43"/>
+  <rect class="i-g" x="552" y="14" width="78" height="50" rx="5"/>
+  <text class="i-t" x="591" y="34" text-anchor="middle">7</text>
+  <text class="i-t" x="591" y="52" text-anchor="middle">Ready</text>
+  <path class="i-sp" d="M6 76V84H357V76M370 76V84H539V76"/>
+  <text class="i-s" x="181" y="100" text-anchor="middle">bring the chip to life</text>
+  <text class="i-s" x="455" y="100" text-anchor="middle">tune it to this board</text>
 </svg>
-<figcaption>The fly-by clock reaches each chip a little later. Write leveling tunes each
-chip's strobe timing so writes land correctly despite the stagger.</figcaption>
+<figcaption>The whole lesson in one line. Steps 1 to 4 are the same fixed recipe every time; steps 5 and 6 measure and adjust.</figcaption>
 </figure>
 
-<h2>Read training &amp; Vref training</h2>
-<p><strong>Read (DQS gate) training</strong> tunes exactly when to sample incoming read data;
-<strong>DQ Vref training</strong> places the voltage threshold (Phase 0, Lesson 10) in the
-center of the data "eye" so 0s and 1s are read correctly.</p>
+<div class="box analogy">
+  <span class="label">Analogy</span>
+  Think of a band before a concert. Initialization is plugging in, switching on and choosing the song.
+  Training is the sound check: each player adjusts until everyone is heard in time, in this particular hall.
+</div>
+
+<h2>The signals and supplies you need to know</h2>
+<table>
+  <tr><th>Name</th><th>What it is</th></tr>
+  <tr><td><strong>VDD</strong> (1.2 V)</td><td>Main supply for the chip's internal logic.</td></tr>
+  <tr><td><strong>VDDQ</strong> (1.2 V)</td><td>Supply for the data pins (Q means data output).</td></tr>
+  <tr><td><strong>VPP</strong> (2.5 V)</td><td>Higher supply used to switch the word lines fully on.</td></tr>
+  <tr><td><strong>VREFCA</strong> (0.6 V)</td><td>Reference level for deciding 0 or 1 on the command and address pins.</td></tr>
+  <tr><td><strong>RESET_n</strong></td><td>Reset pin. The <code>_n</code> means active low: low = held in reset, high = running.</td></tr>
+  <tr><td><strong>CK</strong></td><td>The clock from the controller.</td></tr>
+  <tr><td><strong>CKE</strong></td><td>Clock Enable. Low = the chip ignores the clock and commands; high = it listens.</td></tr>
+  <tr><td><strong>DQ / DQS</strong></td><td>Data pins, and the data strobe that says when to sample them.</td></tr>
+</table>
+
+<h2>The power-up sequence, step by step</h2>
+<figure>
+<svg viewBox="0 0 640 272" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Power-up waveforms: VPP first, then VDD, RESET_n released after 200 microseconds, CKE high after 500 microseconds, then mode registers, ZQ calibration and training">
+  <path class="i-gd" d="M190 12V246"/>
+  <path class="i-gd" d="M290 12V246"/>
+  <path class="i-gd" d="M390 12V246"/>
+  <path class="i-gd" d="M440 12V246"/>
+  <text class="i-k" x="4" y="38" text-anchor="start">VPP (2.5 V)</text>
+  <text class="i-k" x="4" y="74" text-anchor="start">VDD, VDDQ (1.2 V)</text>
+  <text class="i-k" x="4" y="110" text-anchor="start">RESET_n</text>
+  <text class="i-k" x="4" y="146" text-anchor="start">CK</text>
+  <text class="i-k" x="4" y="182" text-anchor="start">CKE</text>
+  <text class="i-k" x="4" y="218" text-anchor="start">Commands</text>
+  <path class="i-w" d="M124 44L144 22H634"/>
+  <path class="i-w" d="M124 80H146L180 58H634"/>
+  <path class="i-w" d="M124 116H290V94H634"/>
+  <path class="i-w" d="M124 152H340V130H346V152H352V130H358V152H364V130H370V152H376V130H382V152H388V130H394V152H400V130H406V152H412V130H418V152H424V130H430V152H436V130H442V152H448V130H454V152H460V130H466V152H472V130H478V152H484V130H490V152H496V130H502V152H508V130H514V152H520V130H526V152H532V130H538V152H544V130H550V152H556V130H562V152H568V130H574V152H580V130H586V152H592V130H598V152H604V130H610V152H616V130H622V152H628"/>
+  <path class="i-w" d="M124 188H390V166H634"/>
+  <path class="i-w" d="M124 224H440"/>
+  <rect class="i-b" x="440" y="198" width="78" height="26" rx="3"/><text class="i-t" x="479.0" y="215.0" text-anchor="middle">MRS x 7</text>
+  <rect class="i-o" x="522" y="198" width="44" height="26" rx="3"/><text class="i-t" x="544.0" y="215.0" text-anchor="middle">ZQCL</text>
+  <rect class="i-o" x="570" y="198" width="64" height="26" rx="3"/><text class="i-t" x="602.0" y="215.0" text-anchor="middle">training</text>
+  <path class="i-sp" d="M190 242V250M290 242V250M190 246H290"/><text class="i-s" x="240.0" y="263" text-anchor="middle">200 µs or more</text>
+  <path class="i-sp" d="M290 242V250M390 242V250M290 246H390"/><text class="i-s" x="340.0" y="263" text-anchor="middle">500 µs</text>
+  <path class="i-sp" d="M390 242V250M440 242V250M390 246H440"/><text class="i-s" x="415.0" y="263" text-anchor="middle">tXPR</text>
+</svg>
+<figcaption>Read it left to right: power becomes stable, RESET_n is released, the clock starts, CKE goes high, and only then do commands begin. Not drawn to scale.</figcaption>
+</figure>
+
+<ol>
+  <li><strong>Apply power with RESET_n held low.</strong> VPP must come up together with VDD or before it,
+  and must never be below VDD. Otherwise the circuits that drive the word lines could be left in an unsafe state.</li>
+  <li><strong>Keep RESET_n low for at least 200 µs</strong> after power is stable. This puts the chip's
+  logic in a known state. CKE must already be low before reset ends.</li>
+  <li><strong>Release RESET_n and wait 500 µs.</strong> The chip uses this time for its own internal
+  start-up. The controller sends no commands.</li>
+  <li><strong>Start the clock.</strong> It must be running and stable (at least 10 ns or 5 clocks,
+  whichever is longer) before CKE goes high.</li>
+  <li><strong>Raise CKE and wait tXPR.</strong> The chip now listens. tXPR is the reset-exit time:
+  tRFC + 10 ns, or 5 clocks if that is longer.</li>
+  <li><strong>Write the mode registers</strong> with MRS commands, in the order
+  MR3, MR6, MR5, MR4, MR2, MR1, MR0. This sets CL, CWL, burst length, ODT and more
+  (next lesson). MR1 turns the DLL on and MR0 resets it. The <strong>DLL</strong> (delay-locked loop) is the circuit that
+  lines up the chip's output data with the clock.</li>
+  <li><strong>Send ZQCL</strong> to calibrate the resistors, then wait for both the calibration and the
+  DLL to finish (up to 1024 clocks each, and they can overlap).</li>
+  <li><strong>Start training.</strong> The chip now accepts commands, but the data link is not tuned yet.</li>
+</ol>
+
+<div class="box why">
+  <span class="label">Why the order matters</span>
+  Each step depends on the one before. Reset means nothing without stable power, a command cannot be
+  received without a clock, and training cannot start until the latencies are set.
+</div>
+
+<h3>And going the other way: switching off</h3>
+<p>Removing power has rules too. The controller first stops traffic, and then the supplies are removed with the same
+rule as before: <strong>VPP must not fall below VDD</strong>. So VPP goes off last, or together with VDD. The data in the cells is lost, so the next
+power-up starts again from step 1.</p>
+<p>Do not confuse this with <strong>power-down mode</strong>. That is a low-power state entered by taking CKE low
+while the supplies stay on, and the chip wakes from it quickly without a new initialization.</p>
+
+<h2>ODT: On-Die Termination</h2>
+<p>A fast signal behaves like a wave. When it reaches the end of a wire, part of it
+<strong>bounces back</strong>, like an echo, and disturbs the bits that follow
+(<a href="../../phase-0-foundations/lessons/11-signal-integrity-basics.html">Phase 0, Lesson 11</a>).
+A resistor that matches the wire absorbs the wave, so nothing bounces.</p>
+<ul>
+  <li><strong>Termination</strong> is that resistor at the end of the wire.</li>
+  <li><strong>On-die</strong> means it is built inside the chip, right where the wire ends, and can be
+  switched on and off.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 640 216" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="During a write the DRAM turns its termination on; during a read the controller terminates">
+  <text class="i-h" x="8" y="20" text-anchor="start">WRITE: the controller sends, so the DRAM terminates</text>
+  <rect class="i-b" x="8" y="30" width="120" height="56" rx="5"/>
+  <text class="i-t" x="68" y="54" text-anchor="middle">Controller</text>
+  <text class="i-k" x="68" y="72" text-anchor="middle">drives</text>
+  <rect class="i-g" x="512" y="30" width="120" height="56" rx="5"/>
+  <text class="i-t" x="572" y="54" text-anchor="middle">DRAM chip</text>
+  <text class="i-k" x="572" y="72" text-anchor="middle">ODT on</text>
+  <path class="i-ar" d="M128 58L510 58M504 54L510 58L504 62"/>
+  <text class="i-k" x="320" y="50" text-anchor="middle">DQ wire</text>
+  <path class="i-sp" d="M470 58V66l-6 3l12 5l-12 5l12 5l-12 5l6 3V100"/>
+  <text class="i-s" x="458" y="86" text-anchor="end">resistor absorbs the echo</text>
+  <text class="i-k" x="458" y="102" text-anchor="end">to VDDQ</text>
+  <text class="i-h" x="8" y="128" text-anchor="start">READ: the DRAM sends, so the controller terminates</text>
+  <rect class="i-b" x="8" y="138" width="120" height="56" rx="5"/>
+  <text class="i-t" x="68" y="162" text-anchor="middle">Controller</text>
+  <text class="i-k" x="68" y="180" text-anchor="middle">terminates</text>
+  <rect class="i-g" x="512" y="138" width="120" height="56" rx="5"/>
+  <text class="i-t" x="572" y="162" text-anchor="middle">DRAM chip</text>
+  <text class="i-k" x="572" y="180" text-anchor="middle">ODT off, drives</text>
+  <path class="i-ar" d="M512 166L130 166M136 162L130 166L136 170"/>
+  <text class="i-k" x="320" y="158" text-anchor="middle">DQ wire</text>
+  <path class="i-sp" d="M170 166V174l-6 3l12 5l-12 5l12 5l-12 5l6 3V208"/>
+  <text class="i-s" x="182" y="194" text-anchor="start">resistor absorbs the echo</text>
+  <text class="i-k" x="182" y="210" text-anchor="start">to VDDQ</text>
+</svg>
+<figcaption>The resistor must be at the <em>receiving</em> end, because that is where the signal would bounce. So it swaps sides between writes and reads. It is drawn outside the boxes only to make it visible; it is really inside the chip.</figcaption>
+</figure>
+
+<p>DDR4 chips have three ODT settings, each for a different situation:</p>
+<table>
+  <tr><th>Setting</th><th>When it is used</th><th>Set in</th></tr>
+  <tr><td><strong>RTT_WR</strong></td><td>While this chip is being written. Switching to it for a write is called <strong>dynamic ODT</strong>.</td><td>MR2</td></tr>
+  <tr><td><strong>RTT_NOM</strong></td><td>When the controller raises the ODT pin, usually because <em>another</em> rank on the same wires is busy.</td><td>MR1</td></tr>
+  <tr><td><strong>RTT_PARK</strong></td><td>The resting value when the ODT pin is low.</td><td>MR5</td></tr>
+</table>
+<p>Any of the three can also be switched off. While a chip is sending read data, its own ODT is always off, because it is driving the wire.</p>
+<p>Earlier you learned that ODT is on for the chip being talked to. That is the basic idea. With two
+or more ranks sharing wires, the idle rank often terminates too, because its end of the wire also echoes.</p>
+
+<h2>ZQ calibration: making the resistors accurate</h2>
+<p>ODT only works if its resistance is right. But resistors made in silicon change with manufacturing and
+temperature. So each chip has a <strong>ZQ pin</strong> connected to an accurate external
+<strong>240 Ω</strong> resistor, called <strong>RZQ</strong>. During calibration the chip compares its
+own resistors with RZQ and adjusts them until they match.</p>
+<p>It tunes two things: the <strong>output driver strength</strong> and the <strong>ODT resistance</strong>.
+Both are defined as fractions of RZQ:</p>
+<table>
+  <tr><th>Setting</th><th>Value</th><th>Used for</th></tr>
+  <tr><td>RZQ / 7</td><td>34 Ω</td><td>Output driver, or strong ODT</td></tr>
+  <tr><td>RZQ / 5</td><td>48 Ω</td><td>Output driver, or ODT</td></tr>
+  <tr><td>RZQ / 4</td><td>60 Ω</td><td>ODT</td></tr>
+  <tr><td>RZQ / 2</td><td>120 Ω</td><td>Light ODT</td></tr>
+</table>
+<ul>
+  <li><strong>ZQCL</strong> (long) is the full calibration, done at power-up.</li>
+  <li><strong>ZQCS</strong> (short) is a quick correction while running, as temperature and voltage drift.</li>
+</ul>
+
+<h2>Fly-by: how the clock reaches the chips</h2>
+<p>A rank has 8 or more chips, and all of them need the same clock, commands and addresses. There are two
+ways to wire that:</p>
+<figure>
+<svg viewBox="0 0 640 282" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="T-branch topology with equal paths compared with fly-by topology where the clock passes each chip in turn">
+  <text class="i-h" x="8" y="16" text-anchor="start">T-branch (older): equal-length paths, same arrival</text>
+  <rect class="i-b" x="8" y="46" width="90" height="36" rx="5"/><text class="i-t" x="53.0" y="68.0" text-anchor="middle">Controller</text>
+  <path class="i-w" d="M98 64H150V24H380V38M260 58V38H500V58M200 58H320M440 58H560"/>
+  <path class="i-w" d="M200 58V78 M320 58V78 M440 58V78 M560 58V78"/>
+  <rect class="i-g" x="164" y="78" width="72" height="30" rx="5"/><text class="i-t" x="200.0" y="97.0" text-anchor="middle">chip 0</text>
+  <rect class="i-g" x="284" y="78" width="72" height="30" rx="5"/><text class="i-t" x="320.0" y="97.0" text-anchor="middle">chip 1</text>
+  <rect class="i-g" x="404" y="78" width="72" height="30" rx="5"/><text class="i-t" x="440.0" y="97.0" text-anchor="middle">chip 2</text>
+  <rect class="i-g" x="524" y="78" width="72" height="30" rx="5"/><text class="i-t" x="560.0" y="97.0" text-anchor="middle">chip 3</text>
+  <text class="i-s" x="380" y="126" text-anchor="middle">every branch is a place for echoes</text>
+  <text class="i-h" x="8" y="160" text-anchor="start">Fly-by (DDR3, DDR4): one line passing every chip</text>
+  <rect class="i-b" x="8" y="184" width="90" height="36" rx="5"/><text class="i-t" x="53.0" y="206.0" text-anchor="middle">Controller</text>
+  <path class="i-w" d="M98 202H604M604 202V210l-6 3l12 5l-12 5l12 5l-12 5l6 3V240"/>
+  <text class="i-k" x="604" y="254" text-anchor="middle">VTT</text>
+  <path class="i-w" d="M200 202V226 M320 202V226 M440 202V226 M560 202V226"/>
+  <rect class="i-g" x="168" y="226" width="64" height="30" rx="5"/><text class="i-t" x="200.0" y="245.0" text-anchor="middle">chip 0</text>
+  <rect class="i-g" x="288" y="226" width="64" height="30" rx="5"/><text class="i-t" x="320.0" y="245.0" text-anchor="middle">chip 1</text>
+  <rect class="i-g" x="408" y="226" width="64" height="30" rx="5"/><text class="i-t" x="440.0" y="245.0" text-anchor="middle">chip 2</text>
+  <rect class="i-g" x="528" y="226" width="64" height="30" rx="5"/><text class="i-t" x="560.0" y="245.0" text-anchor="middle">chip 3</text>
+  <text class="i-s" x="200" y="274" text-anchor="middle">first</text>
+  <text class="i-s" x="320" y="274" text-anchor="middle">later</text>
+  <text class="i-s" x="440" y="274" text-anchor="middle">later still</text>
+  <text class="i-s" x="560" y="274" text-anchor="middle">last</text>
+</svg>
+<figcaption>Fly-by has no long branches, so there are fewer echoes. The price: the clock reaches each chip at a different time. VTT is the termination supply at the end of the line.</figcaption>
+</figure>
+
+<p>The <strong>data</strong> wires are different. Each chip has its own DQ and DQS wires going directly to
+the controller. So two things travel to the same chip by different routes:</p>
+<ul>
+  <li><strong>Clock:</strong> along the shared fly-by line, later for each chip.</li>
+  <li><strong>DQS and DQ:</strong> on private wires, arriving at about the same time at every chip.</li>
+</ul>
+<p>The size of this matters. A signal needs roughly 170 ps to travel one inch on a board. Over 5 inches that is about 0.85 ns,
+longer than one whole clock (0.625 ns) at DDR4-3200.</p>
+
+<h2>Write leveling: fixing the fly-by skew</h2>
+<p>On a write, the DQS edge must arrive close to a clock edge at the chip (within about a quarter of a
+clock; this limit is <code>tDQSS</code>). Fly-by breaks that for the later chips, so the controller gives
+each chip's DQS <strong>its own delay</strong>.</p>
+<figure>
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Clock edges arrive later at each chip; a strobe sent at one time only matches chip 0, so the strobe of each later chip is delayed">
+  <text class="i-bad" x="210" y="16" text-anchor="middle">DQS sent at the same moment to all</text>
+  <text class="i-k" x="4" y="54" text-anchor="start">Clock at chip 0</text>
+  <path class="i-w" d="M120 62H210V34H320V62H430V34H630"/>
+  <path class="i-ok" d="M210 82L210 65M206 71L210 65L214 71"/>
+  <text class="i-good" x="220" y="80" text-anchor="start">already lined up</text>
+  <text class="i-k" x="4" y="112" text-anchor="start">Clock at chip 1</text>
+  <path class="i-w" d="M120 120H244V92H354V120H464V92H630"/>
+  <path class="i-ok" d="M244 140L244 123M240 129L244 123L248 129"/>
+  <text class="i-good" x="254" y="138" text-anchor="start">DQS delayed to match chip 1</text>
+  <text class="i-k" x="4" y="170" text-anchor="start">Clock at chip 2</text>
+  <path class="i-w" d="M120 178H278V150H388V178H498V150H630"/>
+  <path class="i-ok" d="M278 198L278 181M274 187L278 181L282 187"/>
+  <text class="i-good" x="288" y="196" text-anchor="start">DQS delayed to match chip 2</text>
+  <path class="i-badl" d="M210 22V204"/>
+</svg>
+<figcaption>Red: one common strobe time matches only chip 0. Green: after write leveling, each chip gets its own strobe delay and every DQS edge meets its clock edge.</figcaption>
+</figure>
+
+<p>How does the controller find the right delay? It asks the chip:</p>
+<ol>
+  <li>The controller puts the chip in <strong>write-leveling mode</strong> (a bit in MR1).</li>
+  <li>It sends a DQS pulse. At the rising edge of DQS, the chip looks at its clock: low or high?</li>
+  <li>The chip answers on its DQ pins: <strong>0</strong> = clock was low, so DQS is too early;
+  <strong>1</strong> = clock was high.</li>
+  <li>The controller adds a little delay and tries again until the answer changes from 0 to 1. That is the clock edge.</li>
+  <li>It stores that delay, repeats for every chip, and leaves write-leveling mode.</li>
+</ol>
+<figure>
+<svg viewBox="0 0 640 156" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Write leveling tries later and later DQS delays until the chip reports 1 instead of 0">
+  <text class="i-k" x="4" y="52" text-anchor="start">Clock at</text>
+  <text class="i-k" x="4" y="68" text-anchor="start">this chip</text>
+  <path class="i-w" d="M90 40H200V76H440V40H630"/>
+  <path class="i-ar" d="M250 112L250 80M246 86L250 80L254 86"/>
+  <text class="i-k" x="250" y="128" text-anchor="middle">try 1</text>
+  <text class="i-t" x="250" y="146" text-anchor="middle">DQ = 0</text>
+  <path class="i-ar" d="M315 112L315 80M311 86L315 80L319 86"/>
+  <text class="i-k" x="315" y="128" text-anchor="middle">try 2</text>
+  <text class="i-t" x="315" y="146" text-anchor="middle">DQ = 0</text>
+  <path class="i-ar" d="M380 112L380 80M376 86L380 80L384 86"/>
+  <text class="i-k" x="380" y="128" text-anchor="middle">try 3</text>
+  <text class="i-t" x="380" y="146" text-anchor="middle">DQ = 0</text>
+  <path class="i-ok" d="M446 112L446 44M442 50L446 44L450 50"/>
+  <text class="i-k" x="446" y="128" text-anchor="middle">try 4</text>
+  <text class="i-good" x="446" y="146" text-anchor="middle">DQ = 1</text>
+  <text class="i-s" x="540" y="112" text-anchor="middle">0 to 1: edge found</text>
+  <text class="i-s" x="540" y="128" text-anchor="middle">keep this delay</text>
+</svg>
+<figcaption>Each arrow is one DQS rising edge, sent a little later than the one before. The chip answers with the clock level it saw.</figcaption>
+</figure>
+
+
+<h2>Read training: when to listen</h2>
+<p>On a read, the chip sends DQ together with DQS. The controller has two things to learn for each group of data pins:</p>
+<ul>
+  <li><strong>When DQS starts (gate training).</strong> DQS is only driven during a burst. Between
+  bursts it carries nothing useful, and noise could look like an edge. The <strong>gate</strong> is a
+  window that says "trust DQS now". Training opens it at the right moment, during the
+  <strong>preamble</strong>, a short warning pattern before the data.</li>
+  <li><strong>Where the middle of each bit is (read centering).</strong> On reads, DQS edges line up with
+  the edges of the data, where it is still changing. The controller delays DQS by about half a bit, so it samples in the
+  middle, where the data is steady.</li>
+</ul>
+<p>To test this, the controller needs data it already knows. The chip supplies a fixed pattern from its
+<strong>MPR</strong> (multi-purpose register), so reads can be trained before writes work.</p>
+
+<h2>Write training: helping the chip listen</h2>
+<p>Write leveling lined DQS up with the <em>clock</em>. The controller must also place the <em>data</em>
+correctly around DQS, so that each DQS edge lands in the middle of the bit. It writes a pattern, reads it
+back, shifts the data slightly and repeats. The delays that work form a window, and it picks the centre.</p>
+
+<h2>Vref training: where to draw the line between 0 and 1</h2>
+<p>The receiver compares each data signal with a reference voltage, <strong>Vref</strong>: above is 1,
+below is 0 (<a href="../../phase-0-foundations/lessons/10-single-ended-vs-differential.html">Phase 0, Lesson 10</a>).
+If Vref is too high or too low, one of them gets less safety margin.</p>
+<figure>
+<svg viewBox="0 0 640 194" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="Data eye with the sampling time and the Vref level crossing in its centre">
+  <path class="i-eye" d="M110 90C170 90 180 30 230 30H410C460 30 470 90 530 90C470 90 460 150 410 150H230C180 150 170 90 110 90Z"/>
+  <path class="i-sp" d="M320 12V168M90 90H550"/>
+  <text class="i-s" x="326" y="24" text-anchor="start">best sampling time</text>
+  <text class="i-s" x="556" y="94" text-anchor="start">Vref</text>
+  <text class="i-k" x="230" y="64" text-anchor="middle">above = 1</text>
+  <text class="i-k" x="230" y="122" text-anchor="middle">below = 0</text>
+  <circle cx="320" cy="90" r="5" fill="#0f7b5a"/>
+  <text class="i-good" x="330" y="110" text-anchor="start">the safest point</text>
+  <text class="i-k" x="320" y="186" text-anchor="middle">time</text>
+</svg>
+<figcaption>The eye is the open area where the data is steady and clear. Timing training moves the sample point left and right; Vref training moves it up and down.</figcaption>
+</figure>
+
+<p>In DDR4 you cannot simply use half of VDDQ. The data wires are terminated to VDDQ, so a 1 sits at
+VDDQ but a 0 does not go all the way down to 0 V. The middle is therefore higher than half, and depends on
+the driver and ODT values. Each DRAM chip makes its own <strong>VrefDQ</strong>, and the controller sets it
+through <strong>MR6</strong>: try a level, test, move, and keep the centre. The controller trains its own
+Vref for reads in the same way.</p>
+
+<h2>All the training steps together</h2>
+<table>
+  <tr><th>Step</th><th>Question it answers</th><th>What gets adjusted</th></tr>
+  <tr><td><strong>ZQ calibration</strong></td><td>Are my resistors the right value?</td><td>Driver and ODT resistance, inside the DRAM</td></tr>
+  <tr><td><strong>Write leveling</strong></td><td>When does the clock reach this chip?</td><td>DQS delay for writes, per chip</td></tr>
+  <tr><td><strong>Read gate</strong></td><td>When does read DQS begin?</td><td>The gate window in the controller</td></tr>
+  <tr><td><strong>Read centering</strong></td><td>Where is the middle of each read bit?</td><td>DQS delay for reads, in the controller</td></tr>
+  <tr><td><strong>Write centering</strong></td><td>Where is the middle of each write bit?</td><td>DQ delay for writes, in the controller</td></tr>
+  <tr><td><strong>Vref</strong></td><td>What voltage separates 0 from 1?</td><td>VrefDQ in the DRAM (MR6) and Vref in the controller</td></tr>
+</table>
+<p>The exact order and extra steps depend on the controller. Results are often saved, so the next
+boot can reuse them and start faster. If training fails, the system usually does not boot, or drops to a lower speed.</p>
 
 <div class="box why">
   <span class="label">Why this is a whole career</span>
-  "Training" is a large part of real DDR work: the firmware/MRC track in Phase 5 lives here.
+  "Training" is a large part of real DDR work: the firmware track in Phase 5 lives here. On a PC
+  this code is often called the <strong>MRC</strong> (memory reference code) and runs inside the BIOS.
   DDR5 adds even more training (CA training, duty-cycle adjust) because its margins are tighter.
 </div>
 
 <div class="box check">
   <span class="label">Check yourself</span>
   <ol style="margin:4px 0 0">
+    <li>What is the difference between initialization and training?</li>
+    <li>Put in order: CKE high, RESET_n high, mode registers, power stable, ZQCL.</li>
+    <li>During a write, which side has its termination on? And during a read?</li>
     <li>What does ZQ calibration tune, and against what reference?</li>
     <li>Explain the fly-by problem and how write leveling fixes it.</li>
-    <li>What is DQ Vref training centering, and why does it matter?</li>
+    <li>In write leveling, what does a change from 0 to 1 tell the controller?</li>
+    <li>What is DQ Vref training centering, and why is it not simply half of VDDQ?</li>
   </ol>
 </div>
 
